@@ -1,0 +1,145 @@
+{
+  "n": 160,
+  "correct": 138,
+  "accuracy": 0.8625,
+  "per_class": {
+    "neutral": {
+      "n": 30,
+      "correct": 28,
+      "predicted": 34,
+      "recall": 0.9333333333333333,
+      "precision": 0.8235294117647058,
+      "f1": 0.875
+    },
+    "smile": {
+      "n": 30,
+      "correct": 27,
+      "predicted": 30,
+      "recall": 0.9,
+      "precision": 0.9,
+      "f1": 0.9
+    },
+    "frown": {
+      "n": 20,
+      "correct": 15,
+      "predicted": 18,
+      "recall": 0.75,
+      "precision": 0.8333333333333334,
+      "f1": 0.7894736842105263
+    },
+    "surprise": {
+      "n": 30,
+      "correct": 27,
+      "predicted": 30,
+      "recall": 0.9,
+      "precision": 0.9,
+      "f1": 0.9
+    },
+    "open": {
+      "n": 20,
+      "correct": 18,
+      "predicted": 20,
+      "recall": 0.9,
+      "precision": 0.9,
+      "f1": 0.9
+    },
+    "wink": {
+      "n": 10,
+      "correct": 5,
+      "predicted": 5,
+      "recall": 0.5,
+      "precision": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "pout": {
+      "n": 20,
+      "correct": 18,
+      "predicted": 19,
+      "recall": 0.9,
+      "precision": 0.9473684210526315,
+      "f1": 0.9230769230769231
+    }
+  },
+  "confusion": {
+    "neutral": {
+      "neutral": 28,
+      "smile": 1,
+      "frown": 1,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "smile": {
+      "neutral": 0,
+      "smile": 27,
+      "frown": 0,
+      "surprise": 1,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 2
+    },
+    "frown": {
+      "neutral": 2,
+      "smile": 0,
+      "frown": 15,
+      "surprise": 0,
+      "open": 1,
+      "wink": 0,
+      "pout": 1,
+      "no_face": 0,
+      "uncertain": 1
+    },
+    "surprise": {
+      "neutral": 1,
+      "smile": 1,
+      "frown": 0,
+      "surprise": 27,
+      "open": 1,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "open": {
+      "neutral": 0,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 2,
+      "open": 18,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "wink": {
+      "neutral": 1,
+      "smile": 1,
+      "frown": 2,
+      "surprise": 0,
+      "open": 0,
+      "wink": 5,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 1
+    },
+    "pout": {
+      "neutral": 2,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 18,
+      "no_face": 0,
+      "uncertain": 0
+    }
+  },
+  "accepted": 156,
+  "accepted_accuracy": 0.8846153846153846,
+  "no_face": 0
+}

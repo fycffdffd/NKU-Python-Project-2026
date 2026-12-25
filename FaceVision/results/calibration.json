@@ -1,0 +1,42 @@
+{
+  "original": {
+    "n": 130,
+    "before": 123,
+    "after": 124,
+    "fixed": 1,
+    "regressed": 0,
+    "recalibrated": 120
+  },
+  "roll": {
+    "n": 130,
+    "before": 118,
+    "after": 118,
+    "fixed": 1,
+    "regressed": 1,
+    "recalibrated": 120
+  },
+  "bright": {
+    "n": 130,
+    "before": 121,
+    "after": 122,
+    "fixed": 1,
+    "regressed": 0,
+    "recalibrated": 120
+  },
+  "dim": {
+    "n": 130,
+    "before": 121,
+    "after": 122,
+    "fixed": 1,
+    "regressed": 0,
+    "recalibrated": 120
+  },
+  "raw_dim": {
+    "n": 130,
+    "before": 110,
+    "after": 118,
+    "fixed": 8,
+    "regressed": 0,
+    "recalibrated": 120
+  }
+}

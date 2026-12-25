@@ -1,0 +1,146 @@
+{
+  "n": 288,
+  "correct": 266,
+  "accuracy": 0.9236111111111112,
+  "per_class": {
+    "neutral": {
+      "n": 53,
+      "correct": 50,
+      "predicted": 58,
+      "recall": 0.9433962264150944,
+      "precision": 0.8620689655172413,
+      "f1": 0.9009009009009009
+    },
+    "smile": {
+      "n": 53,
+      "correct": 51,
+      "predicted": 55,
+      "recall": 0.9622641509433962,
+      "precision": 0.9272727272727272,
+      "f1": 0.9444444444444444
+    },
+    "frown": {
+      "n": 38,
+      "correct": 36,
+      "predicted": 37,
+      "recall": 0.9473684210526315,
+      "precision": 0.972972972972973,
+      "f1": 0.96
+    },
+    "surprise": {
+      "n": 53,
+      "correct": 47,
+      "predicted": 51,
+      "recall": 0.8867924528301887,
+      "precision": 0.9215686274509803,
+      "f1": 0.9038461538461539
+    },
+    "open": {
+      "n": 38,
+      "correct": 34,
+      "predicted": 39,
+      "recall": 0.8947368421052632,
+      "precision": 0.8717948717948718,
+      "f1": 0.8831168831168831
+    },
+    "wink": {
+      "n": 15,
+      "correct": 14,
+      "predicted": 14,
+      "recall": 0.9333333333333333,
+      "precision": 1.0,
+      "f1": 0.9655172413793104
+    },
+    "pout": {
+      "n": 38,
+      "correct": 34,
+      "predicted": 34,
+      "recall": 0.8947368421052632,
+      "precision": 1.0,
+      "f1": 0.9444444444444444
+    }
+  },
+  "confusion": {
+    "neutral": {
+      "neutral": 50,
+      "smile": 2,
+      "frown": 1,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "smile": {
+      "neutral": 1,
+      "smile": 51,
+      "frown": 0,
+      "surprise": 1,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "frown": {
+      "neutral": 2,
+      "smile": 0,
+      "frown": 36,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "surprise": {
+      "neutral": 1,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 47,
+      "open": 5,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "open": {
+      "neutral": 1,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 3,
+      "open": 34,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "wink": {
+      "neutral": 0,
+      "smile": 1,
+      "frown": 0,
+      "surprise": 0,
+      "open": 0,
+      "wink": 14,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "pout": {
+      "neutral": 3,
+      "smile": 1,
+      "frown": 0,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 34,
+      "no_face": 0,
+      "uncertain": 0
+    }
+  },
+  "closed_control": {
+    "n": 53,
+    "false_wink": 0
+  }
+}

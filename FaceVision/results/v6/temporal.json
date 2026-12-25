@@ -1,0 +1,18 @@
+{
+  "people": 30,
+  "sequences": 300,
+  "frames": 12600,
+  "seed": 514,
+  "raw": {
+    "accuracy": 0.8819047619047619,
+    "extra_switches": 2390
+  },
+  "ema": {
+    "accuracy": 0.9285714285714286,
+    "extra_switches": 745
+  },
+  "net": {
+    "accuracy": 0.937063492063492,
+    "extra_switches": 711
+  }
+}

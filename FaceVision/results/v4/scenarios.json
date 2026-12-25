@@ -1,0 +1,135 @@
+{
+  "calibration": {
+    "reference": "I19 neutral repeated",
+    "calibrated": true,
+    "next_action": "smile",
+    "active": {
+      "smile": {
+        "start_ms": 3200,
+        "peak": 0.9999999921806677,
+        "peak_ms": 4500,
+        "duration_ms": 1300,
+        "phase": "hold"
+      }
+    }
+  },
+  "tags": {
+    "Y06": [
+      "wink",
+      "smile"
+    ],
+    "Y07": [
+      "wink"
+    ],
+    "Y08": [
+      "wink"
+    ],
+    "Y09": [
+      "wink"
+    ],
+    "Y10": [
+      "wink"
+    ],
+    "Y11": [
+      "wink"
+    ],
+    "Y12": [
+      "wink",
+      "smile",
+      "frown"
+    ],
+    "Y13": [
+      "wink"
+    ],
+    "Y14": [
+      "wink"
+    ],
+    "Y15": [
+      "wink",
+      "frown"
+    ]
+  },
+  "pair": [
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ],
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ],
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ],
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ],
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ],
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ],
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ],
+    [
+      [
+        2,
+        "smile"
+      ],
+      [
+        1,
+        "pout"
+      ]
+    ]
+  ],
+  "continuous": true
+}

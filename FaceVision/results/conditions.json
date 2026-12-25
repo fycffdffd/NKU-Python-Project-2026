@@ -1,0 +1,42 @@
+{
+  "centerlight": {
+    "n": 10,
+    "detected": 10,
+    "accepted": 10,
+    "paired": 9,
+    "same": 9,
+    "duplicates": 0
+  },
+  "leftlight": {
+    "n": 10,
+    "detected": 10,
+    "accepted": 10,
+    "paired": 9,
+    "same": 9,
+    "duplicates": 0
+  },
+  "rightlight": {
+    "n": 10,
+    "detected": 10,
+    "accepted": 9,
+    "paired": 8,
+    "same": 8,
+    "duplicates": 0
+  },
+  "glasses": {
+    "n": 10,
+    "detected": 10,
+    "accepted": 10,
+    "paired": 9,
+    "same": 9,
+    "duplicates": 1
+  },
+  "noglasses": {
+    "n": 10,
+    "detected": 10,
+    "accepted": 9,
+    "paired": 9,
+    "same": 9,
+    "duplicates": 5
+  }
+}
