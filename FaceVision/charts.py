@@ -94,19 +94,19 @@ def build(folder,trial=False):
         base=reg["original"]
         ck=load("cross")
         net=load("temporal")
-        speed=load("v9_timing")
-        stress,prior=load("stress"),load("v8/stress")
-        combo,old_combo=load("combined"),load("v8/combined")
-        old_ck=load("v8/cross")
+        speed=load("v11_timing")
+        stress,prior=load("stress"),load("v10/stress")
+        combo,old_combo=load("combined"),load("v10/combined")
+        old_ck=load("v10/cross")
         extra=load("holdout")
-        initial=load("v8/holdout")
+        initial=load("v10/holdout")
         video=load("continuity")
         title="七类面部动作识别实验"
-        intro="V9 沿用此前的评估样本，部分错例用于改进算法。各组分别统计，拒判和漏检均计错。"
+        intro="V11 沿用此前的评估样本，部分错例用于改进算法。各组分别统计，拒判和漏检均计错。"
         cards=[("固定回归 · 七类",pct(base["accuracy"])),("CK+ · 四类对照",pct(ck["accuracy"])),
                ("FEI · 两类对照",pct(extra["fei"]["accuracy"]))]
     out=['<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-         f"<title>{title}</title><style>{CSS}</style><main><header><small>FACE VISION　 /　 09</small>",
+         f"<title>{title}</title><style>{CSS}</style><main><header><small>FACE VISION　 /　 11</small>",
          f'<h1>{title}</h1><p>{intro}</p><div class="key">',
          *(f"<div>{k}<b>{v}</b></div>" for k,v in cards),"</div></header>"]
     def panel(h,desc,graphic):
@@ -117,13 +117,13 @@ def build(folder,trial=False):
     if not trial:
         def comparison(groups):
             return [(label+" · "+version,r["accuracy"],color,f'{r["correct"]} / {r["n"]}')
-                    for label,old,new in groups for version,r,color in (("V8",old,BLUE),("V9",new,TEAL))]
+                    for label,old,new in groups for version,r,color in (("V10",old,BLUE),("V11",new,TEAL))]
         panel("03　相同样本的版本对照","横条表示答对数占全部样本的比例。两版使用相同的照片、标签和评分方式。"
               "各图库覆盖的动作不同，不能合并计算七类准确率。",
               bars(figs,"版本对照",comparison([("CK+",old_ck,ck),("FEI",initial["fei"],extra["fei"]),
                                             ("低清新闻照",initial["field"],extra["field"])])))
         panel("03a　复杂画面下的七类识别","每组都从同一批 160 张原图合成。低清组缩小后压缩，组合组同时模拟歪头、变暗和压缩。"
-              "V9 在判断遮挡后复核可见区域，低清照片也参考局部轮廓。压力测试参与了开发。"
+              "V11 在判断遮挡后复核可见区域，低清照片也参考局部轮廓。压力测试参与了开发。"
               f'模拟布料遮嘴和有纹理的镜片遮眼分别定位到 {stress["cloth"]["located"]} 和 {stress["lens"]["located"]} 处。'
               f'原图误报遮挡 {stress["original"]["flags"]} 处。定位成功后仍可能认错动作。',
               bars(figs,"复杂画面",comparison([("低清",prior["low"],stress["low"]),("组合干扰",old_combo,combo),
@@ -152,26 +152,95 @@ def build(folder,trial=False):
             correct=sum(row[version]==row["target"] for row in batch)
             return dict(n=n,correct=correct,accuracy=correct/n)
         panel("03d　改变干扰参数后复测","沿用同一批原图。随机改变缩小比例，或改变遮挡位置、尺寸、纹理和角度。"
-              "此组在确定本版参数后运行。遮眼组比上一版少答对一张，固定条件下的改进未在所有场景重现。"
+              "这组随机干扰用于定位 V10 错误和调整复核规则。"
               "各横条对应 160 张照片，仍缺少独立的真实遮挡视频。",
-              bars(figs,"随机干扰复测",comparison([(label,result(k,"V8"),result(k,"V9"))
+              bars(figs,"随机干扰复测",comparison([(label,result(k,"V10"),result(k,"V11"))
                    for k,label in (("soft","低清"),("lip","遮嘴"),("eye","遮眼"))])))
+        def paired(batch):
+            n=len(batch)
+            before=sum(r["target"]==r["V10"] for r in batch)
+            after=sum(r["target"]==r["V11"] for r in batch)
+            fixed=sum(r["target"]==r["V11"]!=r["V10"] for r in batch)
+            lost=sum(r["target"]==r["V10"]!=r["V11"] for r in batch)
+            return (f"<td>{before}/{n} · {pct(before/n)}</td><td>{after}/{n} · {pct(after/n)}</td>"
+                    f"<td>{fixed}</td><td>{lost}</td>")
+        def head(label):
+            return (f"<table><tr><th>{label}</th><th>V10</th><th>V11</th>"
+                    "<th>纠正</th><th>新增错误</th></tr>")
+        table=head("随机遮嘴")
+        for k in ACTIONS:
+            batch=[r for r in samples if r["condition"]=="lip" and r["target"]==k]
+            table+=f"<tr><td>{NAMES[k]}</td>"+paired(batch)+"</tr>"
+        panel("03e　遮嘴时各动作的变化","按真实动作统计召回率。纠正指原本未答对、本次答对的照片。"
+              "新增错误指此前答对、本次未答对的照片。人工遮挡没有改变原始动作标签。",table+"</table>")
+        with (folder/"extra_seeds.csv").open(encoding="utf8") as f:
+            repeated=list(csv.DictReader(f))
+        table=head("随机种子与部位")
+        for seed in sorted(set(r["seed"] for r in repeated),key=int):
+            for k,name in [("lip","嘴"),("eye","眼")]:
+                batch=[r for r in repeated if r["seed"]==seed and r["condition"]==k]
+                table+=f"<tr><td>{seed} · {name}</td>"+paired(batch)+"</tr>"
+        panel("03f　六组遮挡复测","V11 开发时已查看这六组结果。"
+              "每组都复用相同的 160 张照片。不同种子只增加遮挡的变化，不能增加独立人物数。"
+              "V10 使用上版存档，两列均未做个人校准。",table+"</table>")
+        with (folder/"fresh_seeds.csv").open(encoding="utf8") as f:
+            development=list(csv.DictReader(f))
+        with (folder/"confirm_seeds.csv").open(encoding="utf8") as f:
+            fresh=list(csv.DictReader(f))
+        def rate(group,key):
+            n=len(group)
+            hits=sum(r[key]==r["target"] for r in group)
+            return f"{hits}/{n} · {pct(hits/n)}"
+        def compare(label,group):
+            return "<tr><td>"+label+"</td>"+"".join(
+                "<td>"+rate(group,key)+"</td>" for key in ("V10","V11","calibrated"))+"</tr>"
+        def cols(first):
+            return ("<table><tr><th>"+first+"</th><th>V10</th><th>V11 无参考</th>"
+                    "<th>V11 有参考</th></tr>")
+        table=cols("随机遮嘴")
+        old=[r for r in repeated if r["condition"]=="lip" and int(r["seed"])>=270713]
+        table+=compare("原后三组",old)
+        table+=compare("原后三组 · 排除同图",[r for r in old if r["file"]!=r["reference"]])
+        table+=compare("另三组 · 开发",development)
+        for seed in sorted({r["seed"] for r in fresh}):
+            table+=compare(seed,[r for r in fresh if r["seed"]==seed])
+        table+=compare("新三组合计",fresh)
+        table+=compare("新三组 · 排除同图",[r for r in fresh if r["file"]!=r["reference"]])
+        panel("03g　严重遮嘴与个人校准","每人取自然表情原图作参考，关闭视频记忆。新三组只改变遮挡参数。"
+              "每组 30 张中性样本由参考图本身生成，容易高估成绩。排除同图后保留 130 张不同照片，"
+              "覆盖其余六类，仍可输出七类。校准失败、漏检和拒判均保留在分母内，校准失败时沿用通用模型。",table+"</table>")
+        table=cols("新三组 · 召回率")
+        for k in ACTIONS:
+            table+=compare(NAMES[k]+("（同图）" if k=="neutral" else ""),
+                           [r for r in fresh if r["target"]==k])
+        panel("03h　新遮挡下的分类表现","同一人同一动作在每组各计一次。"
+              "复测只增加遮挡形状的多样性，各动作的样本数并非不同人数。",table+"</table>")
+        table="<table><tr><th>CK+ 中性对照</th><th>可用参考</th><th>无参考</th><th>有参考</th></tr>"
+        for file,label in [("rest_pairs","第二段 · 开发"),("rest_new","第三段 · 开发"),("rest_final","第四段 · 复测")]:
+            with (folder/(file+".csv")).open(encoding="utf8") as f:
+                pairs=list(csv.DictReader(f))
+            for row in pairs:
+                row["target"]="neutral"
+            table+=f'<tr><td>{label}</td><td>{sum(int(r["enrolled"]) for r in pairs)}/{len(pairs)}</td>'
+            table+="<td>"+rate(pairs,"before")+"</td><td>"+rate(pairs,"after")+"</td></tr>"
+        panel("03i　换一张中性照片后能否保持中性","同一人第一段序列的首帧用于登记，第二至第四段的首帧用于合成遮嘴。"
+              "登记失败时使用无参考预测。三个组的人物有重叠，第四段使用此前未参与调整的照片。这里仅测中性召回率。",table+"</table>")
         panel("04　CK+ 跨库回归",f'CK+ 共 {ck["people"]} 人、{ck["n"]} 张，答对 {ck["correct"]} 张。'
               '每人取文件名排序第一张中性照，并使用全部快乐、愤怒、惊讶峰值图。快乐和愤怒分别近似映射为微笑和皱眉。'
               '模型仍可输出完整七类，其他输出计错。无张嘴、单眼眨眼、嘟嘴真值，无法估计这三类召回率。'
-              f'惊讶被判成张嘴的次数在 V8 为 {old_ck["confusion"]["surprise"]["open"]} 次，在 V9 为 {ck["confusion"]["surprise"]["open"]} 次。开发时参考了本图库的失败案例，不能作为盲测成绩。',matrix(figs,"CK跨库回归",ck)+scores(ck))
+              f'惊讶被判成张嘴的次数在 V10 为 {old_ck["confusion"]["surprise"]["open"]} 次，在 V11 为 {ck["confusion"]["surprise"]["open"]} 次。开发时参考了本图库的失败案例，不能作为盲测成绩。',matrix(figs,"CK跨库回归",ck)+scores(ck))
         items=[]
         for k,label in [("fei","原图"),("fei_mouth","遮嘴"),("fei_eye","遮右眼")]:
             v=extra[k]
             items.append((label,v["accuracy"],TEAL if k=="fei" else BLUE,f'{v["correct"]} / {v["n"]}'))
-        panel("05　FEI 跨库回归",f'V8 原图测试答对 {initial["fei"]["correct"]}/400。200 人各有一张中性和一张微笑，'
+        panel("05　FEI 跨库回归",f'V10 原图测试答对 {initial["fei"]["correct"]}/400。200 人各有一张中性和一张微笑，'
               '没有参与模型训练。下方为最终版本，另外两组是在原图上以眼距确定大小、以鼻尖或眼角定位的椭圆遮挡。'
               '每组均保留七种预测选项。只覆盖两类真值，无法据此估计其他五类的表现。',
               bars(figs,"FEI新图库",items)+scores(extra["fei"]))
         first=initial["field"]
         field=extra["field"]
         panel("06　低清图片挑战",f'从 muxspace 另取未用于训练的新闻照，按肉眼观察标记张嘴 20 张和惊讶 15 张。'
-              f'V8 答对 {first["correct"]}/35。V9 结合局部轮廓与口型复核后，答对 {field["correct"]}/35，'
+              f'V10 答对 {first["correct"]}/35。V11 答对 {field["correct"]}/35，'
               f'全部样本中有 {field["n"]-field["accepted"]} 张未给出判断。标签由单人筛选，含模糊、侧脸与说话画面。'
               '这批样本用于排查问题，不具备独立验证效力。',matrix(figs,"低清挑战",field))
         panel("07　时序滤波",f'{net["people"]} 人的静态分数合成 {net["sequences"]} 段，共 {net["frames"]:,} 帧。'
@@ -202,7 +271,16 @@ def build(folder,trial=False):
               "<table><tr><th>推理后端</th><th>检出帧</th><th>中位耗时</th><th>P95 耗时</th></tr>"+
               "".join(f'<tr><td>{escape(v["backend"])}</td><td>{v["detected"]}</td><td>{v["median_ms"]} ms</td><td>{v["p95_ms"]} ms</td></tr>'
                       for v in (speed["cpu"],speed["auto"]))+"</table>")
-    out.append("<footer>FaceVision V9　·　仅识别可见面部动作，不能据此推断真实心理状态。</footer></main></html>")
+        timings=load("texture_timing")
+        lines="<table><tr><th>遮挡</th><th>版本</th><th>计时张数</th><th>中位耗时</th><th>P95</th></tr>"
+        for k,label in (("cloth","布料遮嘴"),("lens","镜片遮眼")):
+            for version,v in timings[k].items():
+                version="有参考" if version=="reference" else "无参考"
+                lines+=(f'<tr><td>{label}</td><td>{version}</td><td>{v["n"]}</td>'
+                        f'<td>{v["median_ms"]:.2f} ms</td><td>{v["p95_ms"]:.2f} ms</td></tr>')
+        panel("12　纹理复核的耗时","每组取固定压力测试中的前 45 张，预热 5 张。V11 交替关闭和开启参考图差分，不含登记时间。"
+              "单图计时包含人脸检测、动作分类和复核，不计入图像合成或文件读取时间。",lines+"</table>")
+    out.append("<footer>FaceVision V11　·　仅识别可见面部动作，不能据此推断真实心理状态。</footer></main></html>")
     path=folder/"report.html"
     path.write_text("".join(out),encoding="utf8")
     return path

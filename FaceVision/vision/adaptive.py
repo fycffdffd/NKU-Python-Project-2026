@@ -98,6 +98,7 @@ class Calibration:
     def reset(self):
         self.active=False
         self.base=None
+        self.anchor=None
         self.samples=[]
         self.start=self.last=None
         self.progress=0.

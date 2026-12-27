@@ -298,6 +298,8 @@
     "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
     "fer.onnx": "38fc6c63bac5e38d3f024181eaf6be82c7fcc8c9a58fe5c9f70284ce7823fd39",
     "mouth.npz": "7af6065f93c39d1b7f8b67ab808d8308028f197ebcf6098df971d3bf41ca916b",
+    "occluded.npz": "77d046f5c4ea8e5017ddcbae2d0c3f8697cc3e50b6b3361efaacac88da41ad3c",
+    "relative.npz": "053f9eadc25fede2ee62818138be7e3c3c504faf4980a97fd898406849dd5d16",
     "robust.npz": "a14edc6679b30d6f86628c4ad46f64f63d8d1d8611e3ca9f63cccdc5064db9c3",
     "seven.npz": "127b13968c8def239d6a06469c077a017e91d8186500da8b544a9504ccabf5c9",
     "temporal.npz": "f995d21f4b69273b33f313af0570c672adab015e633455d15e2da621d72c7ec8",
