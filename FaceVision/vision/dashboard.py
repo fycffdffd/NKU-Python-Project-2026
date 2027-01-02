@@ -82,10 +82,44 @@ def history_plot(d,history,t):
     line(d,342,457,"现在",12,MUTED)
 
 
-def dashboard(frame,faces,engine,fps=0.,mode="contour",prompt=None,mirror=False,selected=0):
+def challenge_panel(d, state):
+    labels = dict(READY="准备", BASELINE="自然表情", CUE="请开始", PERFORM="动作采集",
+                  RESET="放松复位", RETRY="补测准备", DONE="挑战结束", CANCELLED="已中止")
+    accent = AMBER if state.phase in ("RETRY", "CANCELLED") else MINT
+    line(d,22,145,labels[state.phase],16,accent,True)
+    if state.remaining_ms is not None:
+        line(d,252,145,f"剩余 {state.remaining_ms/1000:.1f} 秒",16,MUTED)
+    line(d,22,185,state.prompt,28,FG,True)
+    line(d,22,236,state.hint,17,accent)
+    if not state.done:
+        d.rounded_rectangle((22,278,378,289),5,fill="#32495c")
+        if state.progress > .01:
+            d.rounded_rectangle((22,278,22+356*state.progress,289),5,fill=accent)
+        text = "连续观测" if state.phase in ("PERFORM","CUE") else "准备进度"
+        line(d,22,306,f"{text}   {state.progress:.0%}",15,MUTED)
+        line(d,217,306,"当前   "+state.observed,15,FG,limit=160)
+    if state.feedback:
+        line(d,22,361,"采集建议" if state.phase=="RETRY" else "本场反馈" if state.done else "本步反馈",15,MUTED)
+        y = 391
+        for note in state.feedback:
+            # 最多两条，按中文字符折行，保留底部操作说明。
+            for j in range(0,min(len(note),44),22):
+                line(d,22,y,note[j:j+22],16,FG)
+                y += 25
+            y += 6
+    elif state.phase == "READY":
+        line(d,22,382,"看到目标后开始，做完请自然放松。",17,FG)
+        line(d,22,420,"每步只做一次，采集失败可补测一次。",16,MUTED)
+    elif state.phase == "PERFORM":
+        line(d,22,386,"进度按连续识别时长估计。",16,MUTED)
+        line(d,22,418,"保持分会在动作结束后计算。",16,MUTED)
+
+
+def dashboard(frame,faces,engine,fps=0.,mode="contour",prompt=None,mirror=False,selected=0,
+              challenge_state=None):
     r=faces[selected%len(faces)]
     q=r.quality
-    hidden=bool(prompt or engine.cal.active)
+    hidden=bool(prompt or challenge_state or engine.cal.active)
     scale=min(870/frame.shape[1],654/frame.shape[0])
     w,h=max(1,round(frame.shape[1]*scale)),max(1,round(frame.shape[0]*scale))
     shown=annotated(cv2.resize(frame,(w,h)),faces,mode,mirror,hidden,engine.max_faces>1)
@@ -102,6 +136,9 @@ def dashboard(frame,faces,engine,fps=0.,mode="contour",prompt=None,mirror=False,
         title=f"#{track}    "+title
     if engine.cal.active:
         title="个人校准"
+    elif challenge_state:
+        s = challenge_state
+        title=f"表情挑战    {s.step_id} / {s.step_count}" + ("    补测" if s.attempt==2 else "")
     elif prompt:
         title=prompt[0]
     text(22,52,title,26,FG,True)
@@ -115,8 +152,13 @@ def dashboard(frame,faces,engine,fps=0.,mode="contour",prompt=None,mirror=False,
         tips=["已放大复核，靠近镜头可增加面部细节"]
     if prompt:
         tips=[HELP[k] for k in q["flags"] if k in HELP]
-    ok="已校准" if q.get("calibrated") else "通用模型"
-    text(22,94,"   ".join(tips[:2]) if tips else ok+("    光照补偿" if q.get("enhanced") else "    画面正常"),
+    if challenge_state and not engine.cal.active:
+        tips=[]
+        ok = ("仅顺序练习" if s.practice else "合成模板 · 仅供联调" if s.synthetic else "示范模板")
+    else:
+        ok="已校准" if q.get("calibrated") else "通用模型"
+        ok+=("    光照补偿" if q.get("enhanced") else "    画面正常")
+    text(22,94,"   ".join(tips[:2]) if tips else ok,
          15,AMBER if tips else MUTED)
     d.line((22,124,378,124),fill="#2b4258")
     if engine.cal.active:
@@ -128,7 +170,9 @@ def dashboard(frame,faces,engine,fps=0.,mode="contour",prompt=None,mirror=False,
             d.rounded_rectangle((22,270,22+356*v,281),5,fill=MINT)
         text(22,306,f"有效进度  {v:.0%}",18,MINT)
         text(22,382,"转头、遮挡或中断会重新计时",15,MUTED)
-        text(22,416,"按 R 取消校准",15,MUTED)
+        text(22,416,"校准结束后按空格开始挑战" if challenge_state else "按 R 取消校准",15,MUTED)
+    elif challenge_state:
+        challenge_panel(d, challenge_state)
     elif prompt:
         text(22,181,prompt[1],22,MINT,True)
         text(22,239,prompt[2],18)
@@ -191,7 +235,10 @@ def dashboard(frame,faces,engine,fps=0.,mode="contour",prompt=None,mirror=False,
     speed=f"{fps:.1f} FPS" if fps else ("视频流" if engine.video else "单张图像")
     text(22,567,f"{speed}       {r.process_ms:.1f} ms       {sum(f.detected for f in faces)} 人",15)
     hint="Tab  切换人物" if engine.max_faces>1 else ("C  校准    R  重置" if engine.video else "S  保存")
-    if prompt:
+    if challenge_state:
+        hint = ("空格  开始挑战" if challenge_state.phase=="READY" else
+                "空格  关闭结果" if challenge_state.done else "Q  取消本场，不生成成绩")
+    elif prompt:
         hint="空格  开始" if prompt[0]=="动作测试" else ("成绩已保存" if prompt[0]=="测试完成" else "测试中自动保存成绩")
     elif engine.video:
         hint+="     S  保存"

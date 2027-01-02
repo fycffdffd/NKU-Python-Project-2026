@@ -49,7 +49,7 @@ def snapshot(folder,frame,faces,mode,model,selected=0):
     print(f"已保存 {folder}")
 
 
-def process_stream(args, folder, model):
+def process_stream(args, folder, model, challenge=None):
     camera = args.camera is not None
     trial = Trials(folder, args.repeats) if args.test else None
     modes = ["contour", "mesh", "off"]
@@ -57,19 +57,26 @@ def process_stream(args, folder, model):
     count = found = selected = 0
     with ExitStack() as stack:
         frames, rate = stack.enter_context(open_stream(args.camera if camera else args.video))
-        if args.export or args.save_video:
-            folder.mkdir(parents=True, exist_ok=True)
+        if args.export or args.save_video or challenge:
+            folder.mkdir(parents=True, exist_ok=challenge is None)
+        events = None
         if args.export:
             event_log=stack.enter_context((folder/"events.csv").open("w",newline="",encoding="utf-8-sig"))
             events=csv.DictWriter(event_log,fieldnames=FIELDS)
             events.writeheader()
-            stack.callback(lambda:events.writerows(model.finish_events()))
+            if challenge:
+                challenge.open(stack)
+            else:
+                stack.callback(lambda:events.writerows(model.finish_events()))
             log = stack.enter_context((folder/"frames.jsonl").open("w", encoding="utf8"))
+        if challenge:
+            stack.callback(challenge.close, model, events, cancel=True)
         if not args.headless:
             cv2.namedWindow(WINDOW, cv2.WINDOW_AUTOSIZE)
             stack.callback(cv2.destroyAllWindows)
         start = last = time.perf_counter()
         fps = 0.
+        cancelled = False
         for t, frame in frames:
             if count==0:
                 first=t
@@ -78,10 +85,11 @@ def process_stream(args, folder, model):
             result = faces[0]
             found += int(result.detected)
             count += 1
-            if log:
-                events.writerows(model.events)
+            rows = challenge.push(result, model.events) if challenge else model.events
+            if log and (not challenge or challenge.start_ms is not None):
+                events.writerows(rows)
                 log.write(records(faces, args.full,model.max_faces>1)+"\n")
-            if args.save_video:
+            if args.save_video and (not challenge or challenge.start_ms is not None):
                 if writer is None:
                     writer = cv2.VideoWriter(str(folder/"overlay.mp4"),
                                              cv2.VideoWriter_fourcc(*"mp4v"), rate,
@@ -89,20 +97,36 @@ def process_stream(args, folder, model):
                     stack.callback(writer.release)
                     if not writer.isOpened():
                         raise OSError("当前系统无法写入 mp4v 视频")
-                writer.write(annotated(frame, faces, mode, hide=bool(trial or model.cal.active)))
+                writer.write(annotated(frame, faces, mode, hide=bool(trial or challenge or model.cal.active)))
             if not args.headless:
                 now = time.perf_counter()
                 current = 1/max(.001, now-last)
                 fps = current if not fps else .85*fps+.15*current
                 last = now
                 prompt = trial.step(now, result) if trial else None
-                cv2.imshow(WINDOW, dashboard(frame, faces, model, fps, mode, prompt, camera, selected))
+                state = challenge.state if challenge else None
+                if state and state.done:
+                    challenge.close(model, events)
+                    state = challenge.state
+                cv2.imshow(WINDOW, dashboard(frame, faces, model, fps, mode, prompt, camera, selected,
+                                             challenge_state=state))
                 delay = 1 if camera else max(1, round(1000/rate-1000*(time.perf_counter()-tick)))
                 key = cv2.waitKey(delay) & 255
+                if state and state.need_ack:
+                    challenge.acknowledge(t + int((time.perf_counter()-tick)*1000))
+                if state and state.done:
+                    while (key not in (27, 81, 113, 32)
+                           and cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) >= 1):
+                        key = cv2.waitKey(50) & 255
+                    break
                 if key in [27, ord("q"), ord("Q")] or cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
+                    cancelled = True
                     break
                 if key in [ord("m"), ord("M")]:
                     mode = modes[(modes.index(mode)+1) % len(modes)]
+                elif challenge:
+                    if key == 32 and not model.cal.active:
+                        challenge.begin(t)
                 elif 49<=key<=55 and model.profile is not None and not trial:
                     k=ACTIONS[key-49]
                     try:
@@ -125,10 +149,12 @@ def process_stream(args, folder, model):
                     snapshot(folder/str(count), frame, faces, mode, model, selected)
             if args.limit and count >= args.limit:
                 break
+        if challenge:
+            challenge.close(model, events, cancel=cancelled)
         print(f"共 {count} 帧，检出 {found} 帧，实际处理 {count/(time.perf_counter()-start):.1f} FPS")
         if folder.exists():
             print(folder)
-    if args.export and count:
+    if args.export and count and not challenge:
         from event_chart import render
         render(folder,first,t)
 
@@ -142,6 +168,7 @@ def main():
     source.add_argument("--video", type=Path)
     p.add_argument("--draw", choices=["contour", "mesh", "off"], default="contour")
     p.add_argument("--test", action="store_true", help="按提示完成七类动作测试")
+    p.add_argument("--challenge", type=Path, help="单人挑战计划 JSON，摄像头按提示挑战，视频自由回放")
     p.add_argument("--repeats", type=int, default=3, help="每类轮数，默认 3，最多 50")
     p.add_argument("--headless", action="store_true")
     p.add_argument("--limit", type=int, help="流模式最多处理帧数")
@@ -163,6 +190,8 @@ def main():
     p.add_argument("--ema",action="store_true",help="改用 V5 固定时间常数")
     p.add_argument("--report",action="store_true",help="重建离线实验图表")
     args = p.parse_args()
+    if args.report and args.challenge:
+        p.error("挑战不能与重建实验图表同时使用")
     if args.report:
         from charts import build
         print(build(HERE/"results"))
@@ -187,6 +216,10 @@ def main():
     if args.limit is not None and args.limit < 1:
         p.error("--limit 必须为正整数")
     folder = args.output or HERE/"runs"/datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    challenge = None
+    if args.challenge:
+        from challenge_stream import ChallengeRun
+        challenge = ChallengeRun(args, folder)
     with SceneVision(video=stream,enhance=args.enhance,max_side=args.max_side,
                      profile=args.profile,temporal=not args.ema,
                      max_faces=args.faces,tau_ms=args.tau,adaptive=not args.no_adaptive,
@@ -196,7 +229,7 @@ def main():
         if args.calibrate:
             model.calibrate()
         if stream:
-            process_stream(args, folder, model)
+            process_stream(args, folder, model, challenge)
         else:
             image = read_image(args.image or HERE/"examples"/"astronaut.png")
             faces = model.process_all(image, 0)

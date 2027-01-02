@@ -1,0 +1,4 @@
+{
+  "actions": ["smile", "frown", "surprise"],
+  "matcher": "../runs/surprise-v1/frozen/model.json"
+}

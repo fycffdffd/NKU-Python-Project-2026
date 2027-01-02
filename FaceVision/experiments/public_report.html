@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceVision · 真人视频验证</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f9;margin:0;color:#19324a;font:15px/1.7 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:30px 24px 64px}header,article{border-radius:16px;padding:24px 28px;margin-bottom:20px;background:white;border:1px solid #dbe4eb}
+header{background:#102b43;color:white;padding:32px}small{letter-spacing:1px;color:#67d7cc}h1{font-size:30px;letter-spacing:.02em;margin:8px 0}h2{font-size:20px;margin:0 0 14px}h3{font-size:16px}
+p{margin:8px 0}header p{color:#c3d5e4}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}strong{font-size:27px;display:block}.stats div{border-left:2px solid #4fbea9;padding-left:14px}a{color:#006d70;text-underline-offset:4px}nav{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:10px 12px;border-bottom:1px solid #e4ebf2}td:first-child,th:first-child{text-align:left}th{background:#eef4f8;color:#456078}tr:hover{background:#f3faf8}section{overflow:auto}b{color:#00786e}.note{background:#eaf7f5;border-left:3px solid #079589;padding:12px 18px;margin:16px 0}
+i{position:relative;display:inline-block;width:76px;background:#d5ebea;height:8px;border-radius:4px;margin-right:8px}i:after{content:"";position:absolute;left:0;top:0;width:var(--bar);height:8px;border-radius:4px;background:#118f89}
+select{font:inherit;border:1px solid #b6cad6;border-radius:6px;padding:4px 8px;color:#19324a}footer{font-size:13px;color:#597188}
+@media(max-width:680px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}article,header{padding:18px}}
+@media print{article{break-inside:avoid}*{print-color-adjust:exact}body{font-size:12px}td,th{padding:6px}nav{display:none}}
+</style>
+<main>
+<header><small>FACEVISION　 /　 PUBLIC VIDEO STUDY</small><h1>真人动作轨迹与模板对照</h1>
+<p>FAMED Part 3 与 MMM　·　自动筛选　·　无人工盲评</p><div class="stats" id="stats"></div></header>
+<nav id="links"><a href="screening.csv">全部筛查记录</a><a href="summary.json">实验摘要</a><a href="short_templates.json">短片轨迹库</a></nav>
+<article><h2>01　哪些视频进入了实验</h2>
+<p>FAMED 按人分组，同一人的三种造型留在同一组。微笑与惊讶采用原片任务标签，生气只作为皱眉的代理标签。MMM 仅有一名参与者，单列观察。</p>
+<section id="flow"></section>
+<p>“目标”排除对话、静息和无对应任务的片段。“入选”按短片实验实际覆盖的类别计算。测试与演示仅按观测质量筛查，训练另需目标特征持续增强。静息和对话仅作对照，讲话时真实张嘴不一定是误判。</p>
+<div class="note" id="protocol"></div><section id="templates"></section>
+<p>短片对照以开头 5 个有效帧的中位数为参考，不能保证起始状态完全中性。模板为组内平均形状距离最小的训练轨迹。每类至少有 3 名训练者。仅将完整释放的动作纳入下方短时挑战。</p></article>
+<article><h2>02　独立测试与消融</h2><div id="testText"></div>
+<section id="compare"></section><p>同类和异类列为平均距离，成对排序衡量同类样本是否比异类更接近该模板，按模板类别等权平均。首选命中按最小距离判定，平局不计命中。耗时仅含距离内核。</p>
+<h3>按目标动作核对 DTW 的首选类别</h3><section id="matrix"></section>
+<h3>按人核对两种距离</h3><section id="people"></section>
+<p>这些比例描述入选片段的任务标签匹配。造型重复、测试人数有限，不能据此估算一般人群识别准确率。</p></article>
+<article><h2>03　短时挑战模板</h2><section id="compact"></section>
+<p>沿用 V9 的自然释放事件，动作前连续中性至少 5 帧且达到 150 ms，动作后有真实中性复位。训练要求高强度平台至少 200 ms，保持目标取训练平台时长中位数。每类至少 3 段、2 人。</p>
+<p id="quality"></p><section id="scores"></section></article>
+<article><h2>04　MMM 同人跨场次复测</h2>
+<p>只取无电极实拍的功能动作。一次录像可能包含多次自然释放，按事件起点逐个审核，同一段录像永不跨组。第一场训练使用原采集时长与质量标准。第二场仅用于复测，不要求达到示范的保持时长。</p>
+<section id="mmm"></section><p id="mmmText"></p><section id="mmmMethods"></section>
+<p id="mmmFiles"><a href="mmm_events.csv">核对事件起止与排除原因</a></p></article>
+<article><h2>05　逐片核查</h2>
+<label>切换分组　<select id="group"><option value="test">FAMED 独立测试</option><option value="demo">FAMED 演示</option><option value="supplement">MMM 补充观察</option></select></label>
+<p id="groupnote"></p><section id="items"></section><p id="detail"></p></article>
+<article><h2>06　动作覆盖与对照</h2><p id="extra"></p><p id="pout"></p>
+<p>闭双眼不能替代单眼眨眼，露齿笑或对话不能直接标为单纯张嘴。未获得足量独立示范的类别不建标准库。没有现场提示时间，不计算响应分。</p></article>
+<footer>数据来源　Longmore &amp; Tree (2013) · <a href="https://chrislongmore.co.uk/famed/">FAMED</a>　 /　 Büchner 等 · <a href="https://zenodo.org/records/16636409">MMM</a> · CC BY-NC 4.0。完整引用见项目 PUBLIC_STUDY.md。原始视频未嵌入本报告，请勿分发 FAMED 原片。</footer>
+</main>
+<script type="application/json" id="data">__PUBLIC_DATA__</script>
+<script>
+const {summary:s,rows,pred}=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id), set=(id,t)=>el(id).textContent=t;
+const names={smile:'微笑',frown:'皱眉候选',surprise:'惊讶',pout:'嘟嘴',tie:'平局'},method={dtw:'约束 DTW',linear:'线性重采样',absolute:'去起始参考',uniform:'等权特征',no_shape:'去形状归一化',first:'仅用首段示范'};
+const actions=Object.keys(s.train),pct=v=>(v*100).toFixed(1)+'%',num=x=>x.toFixed(4),bar=v=>'<i style="--bar:'+pct(v)+'"></i>'+pct(v);
+const test=pred.test||[], hit=(a,k)=>a.filter(x=>x.action===x[k+'_top']).length, ratio=(a,k)=>a.length?hit(a,k)+' / '+a.length:'—';
+function table(id,h,r){el(id).innerHTML=r.length?'<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.map(v=>'<tr>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'无可比数据'}
+const train=actions.flatMap(a=>s.train[a]);
+el('stats').innerHTML=[[s.clips,'处理视频'],[s.frames.toLocaleString(),'读取帧数'],[train.length,'建库片段'],[test.length,'独立测试片段']].map(([v,l])=>'<div><strong>'+v+'</strong>'+l+'</div>').join('');
+const splits={train:'FAMED 21–26 · 训练',test:'FAMED 27–30 · 测试',demo:'FAMED 31–32 · 演示',supplement:'MMM · 补充'};
+table('flow',['分组','全部','目标','通过短片质量筛查','入选'],Object.keys(splits).map(k=>{const a=rows.filter(x=>x.split===k);return [splits[k],a.length,a.filter(x=>names[x.action]).length,a.filter(x=>x.short==='通过').length,k==='train'?train.length:(pred[k]||[]).length]}));
+set('protocol','原采集标准要求动作前有 1.5 秒连续中性，训练平台至少达到目标的 75%。FAMED 训练组中有 '+Object.values(s.strict).reduce((a,b)=>a+b,0)+' 段通过，达标建库类别为 '+(s.strict_bank.map(k=>names[k]).join('、')||'零')+'。以下短片实验单独统计。');
+table('templates',['短片任务','示范段数','训练人数','代表原片'],actions.map(k=>[names[k],s.train[k].length,new Set(s.train[k].map(x=>x.split('_')[0])).size,s.representatives[k]]));
+const methods=s.test?.methods||[];
+set('testText','每段轨迹分别与 '+actions.length+' 个模板匹配，共 '+actions.length*test.length+' 对。每对预热后计时 '+s.repeats+' 次，取中位数。');
+table('compare',['方法','同类 ↓','异类','成对排序 ↑','首选命中 ↑','中位耗时 / ms'],methods.map(m=>[method[m.method],num(m.same),num(m.other),pct(m.rank),bar(m.top1),m.median_ms==null?'—':num(m.median_ms)]));
+table('matrix',['原片任务 → 预测',...actions.map(k=>names[k]),'平局','合计'],actions.map(k=>{const a=test.filter(x=>x.action===k);return [names[k],...[...actions,'tie'].map(j=>a.filter(x=>x.dtw_top===j).length),a.length]}));
+table('people',['参与者','入选片段','DTW 命中','线性命中'],['F27','F28','F29','F30'].map(k=>{const a=test.filter(x=>x.person===k);return [k,a.length,ratio(a,'dtw'),ratio(a,'linear')]}));
+table('compact',['动作','示范段数','目标保持','代表原片'],Object.entries(s.compact).map(([k,v])=>[names[k],v.clips.length,v.hold_ms+' ms',v.representative]));
+if(Object.keys(s.compact).length)el('links').innerHTML+='<a href="compact/challenge.json">短时挑战计划</a>';
+set('quality','独立组有 '+s.compact_scores.length+' 段匹配事件可复核。分项只描述已匹配事件，不用于估算准确率或与人类评委的一致性。');
+table('scores',['原片','幅度','动态','保持','综合质量'],s.compact_scores.map(i=>[i.key,...[i.amplitude,i.dynamic,i.hold,i.full].map(x=>x.toFixed(1))]));
+function details(){const k=el('group').value,a=pred[k]||[];
+ set('groupnote',splits[k]+'　·　DTW 命中 '+ratio(a,'dtw')+'，线性命中 '+ratio(a,'linear'));
+ table('items',['原片','任务','DTW 首选','线性首选','同类 DTW','同类线性'],a.map(i=>[i.key,names[i.action],names[i.dtw_top],names[i.linear_top],num(i.dtw),num(i.linear)]));
+ el('detail').innerHTML=a.length?'<a href="'+k+'_alignment/report.html">查看逐片 DTW 路径与偏差</a>　·　<a href="'+k+'_pairs.csv">查看候选距离明细</a>':''}
+el('group').onchange=details;details();
+const m=s.mmm;
+table('mmm',['动作','第一场通过事件','第二场通过事件','独立建库'],['smile','pout'].map(k=>[names[k],m.train[k]||0,m.test[k]||0,m.templates.includes(k)?'是':'否']));
+set('mmmText','参与者仅 1 人，第二场有 '+(m.scored||0)+' 个事件完成复测。结果仅针对该参与者，未合并到跨人测试。');
+if(m.methods.length)table('mmmMethods',['方法','同类距离','异类距离','成对排序','首选命中'],m.methods.map(x=>[method[x.method],num(x.same),num(x.other),pct(x.rank),pct(x.top1)]));
+if(m.templates.length)el('mmmFiles').innerHTML+='　·　<a href="mmm_strict/challenge.json">严格模板挑战计划</a>';
+if(m.scored)el('mmmFiles').innerHTML+='　·　<a href="mmm_strict/scores.csv">分项得分</a>';
+const p=rows.filter(r=>r.action==='pout'),co=rows.filter(r=>r.task==='conversation');
+set('pout','事后补充检查允许事件外短暂闭眼或低置信度，要求前后 250 ms 内真实复位，事件内部仍拒绝无效帧。共 '+m.extra_pout.length+' 次嘟嘴通过。'+(m.extra_bank?'合并两个场次，仅供示范，不参与任何复测或对照。':'未建补充模板。'));
+if(m.extra_bank)el('pout').innerHTML+=' <a href="pout_demo/challenge.json">补充示范计划</a>';
+set('extra','MMM 有 '+p.length+' 段嘟嘴原片，来自同一个人，其中 '+p.filter(x=>x.events.split('|').includes('pout')).length+' 段检出嘟嘴事件。FAMED '+co.length+' 段对话中有 '+co.filter(x=>x.events.split('|').includes('open')).length+' 段检出张嘴事件。');
+</script></html>

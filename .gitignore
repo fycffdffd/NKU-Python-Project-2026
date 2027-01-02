@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FaceVision 本地采集、回放输出与个人特征
+/FaceVision/runs/
+/FaceVision/profiles/
+/FaceVision/samples/

@@ -1,0 +1,3 @@
+track_id,action,start_ms,peak_ms,end_ms,duration_ms,peak,frames,reason
+1,smile,100,100,300,200,0.9,3,lost
+1,open,700,700,900,200,0.9,3,eof

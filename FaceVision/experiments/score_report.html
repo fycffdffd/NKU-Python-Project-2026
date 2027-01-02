@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FaceVision · 表情挑战成绩</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f6;color:#172f38;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:34px 20px}header,section,.split{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header{font-weight:650;letter-spacing:1px}header span,.dim,small,footer{font-size:13px;color:#536e76;font-weight:400;letter-spacing:0}
+h1{font-size:29px;margin:22px 0 16px}h2{margin:25px 0 10px;font-size:19px}
+section{border-radius:18px;background:#123946;color:#fff;padding:22px 32px}section div{flex:1 1 130px}
+section span{display:block;color:#c5dddd;font-size:14px}strong{font-size:34px;font-weight:600}section div:first-child strong{color:#83efcd;font-size:48px}
+.panel{border:1px solid #d9e3e4;border-radius:14px;background:white;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:14px}th{background:#e8eeee;font-size:13px;color:#52666e;font-weight:500}td{border-top:1px solid #edf0f1}
+td:nth-child(-n+4),th:nth-child(-n+4){text-align:left}td:last-child{font-weight:650}
+i{display:inline-block;border-radius:6px;color:#086953;background:#def6ef;padding:2px 9px;font:13px/1.7 "Microsoft YaHei",sans-serif}
+.warn,#notes{background:#fff0dc;color:#944911}#notes{margin-top:14px;padding:10px 17px;border-radius:10px}#notes:empty{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px}
+article{padding:18px}article b{font-size:16px}article .split{margin-top:10px;font-size:14px}article small{display:block;margin-top:11px}
+.bar{margin-top:5px;height:7px;background:#e8eeee;border-radius:5px;overflow:hidden}.bar div{height:100%;background:#12957c}.bar:last-of-type div{background:#5581c3}
+details{margin:20px 0;padding:13px 18px}summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0}footer{margin:15px 2px}
+@media(max-width:630px){main{padding:20px 12px}section{padding:15px 19px}section div{flex-basis:110px}th,td{padding:10px 8px}}
+</style>
+<main>
+<header>FaceVision <span id="mode"></span></header>
+<h1>表情挑战成绩</h1>
+<section id="top"></section>
+<div id="notes"></div>
+<h2 id="heading">动作对齐</h2>
+<div class="panel"><table><thead><tr><th>步骤</th><th>目标</th><th>系统识别</th><th>对齐结果</th><th>编辑代价</th><th>幅度</th><th>动态</th><th>保持</th><th>响应</th><th>动作质量</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer id="formula"></footer>
+<div id="guidance"><h2>下一次练习</h2><div class="panel" id="advice" style="padding:0 18px"></div></div>
+<div id="metrics"><h2>保持时长与稳定性</h2><div class="cards" id="cards"></div>
+<footer>保持分 = 时长达标率 × 稳定分。绿色条表示有效时长占目标的比例，蓝色条表示保持段的稳定分。</footer></div>
+<details class="panel"><summary id="audit"></summary><div id="attempts"></div></details>
+<footer id="footer"></footer>
+</main>
+<script type="application/json" id="data">__SESSION_REPORT__</script>
+<script>
+const get=id=>document.getElementById(id), r=JSON.parse(get('data').textContent);
+const names={smile:'微笑',frown:'皱眉',surprise:'惊讶',open:'张嘴',wink:'单眼闭合',pout:'嘟嘴'};
+const ops={match:'正确',substitute:'错做',insert:'多做',delete:'漏做'};
+const fmt=x=>x==null?'—':x.toFixed(2), guided=r.mode==='guided', bad=r.status==='incomplete';
+function add(host,tag,txt='',cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=txt;host.appendChild(e);return e;
+}
+get('mode').textContent=[r.demo?'合成演示':r.template_sources.includes('synthetic')?'合成模板联调':'V9 单人评价',
+ guided?'按提示挑战':'自由回放',bad?'未完成':r.status==='sequence_only'?'仅顺序练习':'已完成'].join('   /   ');
+for(const [title,val] of [['综合分',fmt(r.total)],['顺序分',fmt(r.sequence_score)],['匹配质量均值',fmt(r.quality_mean)],['匹配步数',r.matched+' / '+r.steps]]){
+ const cell=add(get('top'),'div');add(cell,'span',title);add(cell,'strong',val);
+}
+if(bad){get('heading').textContent='动作对齐 · 仅供排查';add(get('notes'),'div','观测不完整，本场不结算。'+r.issues.join('。'))}
+if(r.missing_templates.length)add(get('notes'),'div','缺少模板，仅检查顺序。缺少的动作有'+r.missing_templates.map(a=>names[a]).join('、')+'。');
+for(const row of r.operations){
+ const tr=add(get('rows'),'tr'),s=row.scores;
+ for(const v of [row.step_id??'—',names[row.expected]||'—',names[row.observed]||'—'])add(tr,'td',v);
+ add(add(tr,'td'),'i',ops[row.op],row.op==='match'?'':'warn');
+ add(tr,'td',row.cost.toFixed(1));
+ for(const k of ['amplitude','dynamic','hold','response','quality'])add(tr,'td',fmt(s?.[k]));
+ if(!s)continue;
+ const a=add(get('cards'),'article','','panel'),d=s.hold_detail;
+ add(a,'b',row.step_id+' · '+names[row.expected]);
+ for(const [label,value,percent] of [['有效保持',d.hold_ms+' / '+d.target_ms+' ms',100*d.duration_ratio],['稳定分',fmt(d.stability),d.stability]]){
+  const line=add(a,'div','','split');add(line,'span',label);add(line,'span',value);
+  add(add(a,'div','','bar'),'div').style.width=percent+'%';
+ }
+ add(a,'small','波动量 '+d.fluctuation.toFixed(3)+(guided?' · 响应 '+s.response_ms+' ms':'')+(d.fallback?' · 取中间段':''));
+}
+get('metrics').hidden=!r.graded;
+get('guidance').hidden=!r.feedback?.length;
+for(const n of r.feedback||[]){
+ const p=add(get('advice'),'p');
+ add(p,'i',n.step_id?'步骤 '+n.step_id:'提示');
+ add(p,'span','　'+n.text);
+}
+get('formula').textContent='编辑代价合计 '+r.edit_cost.toFixed(1)+'。'+(r.total==null?'未结算综合分。':r.matched?'综合分 = 顺序分 ÷ 100 × 正确动作的平均质量。':'有效场次无正确匹配，综合分为 0。')+'横线表示未评分。';
+get('audit').textContent='查看采集质量与事件记录 · 补测 '+r.retries+' 次';
+for(const a of r.attempts){
+ for(const c of a.classification||[]){
+  const detail=c.reason?'沿用原判 · '+c.reason:Object.entries(c.distances).map(([k,v])=>names[k]+' '+v.toFixed(3)).join('　');
+  add(get('attempts'),'p','V1 轨迹复核 · '+c.start_ms+' ms　'+names[c.original]+' → '+names[c.action]+'　'+detail);
+  if(c.original!==c.action)add(get('notes'),'div','V1 轨迹复核 · '+c.start_ms+' ms　'+names[c.original]+' → '+names[c.action]);
+ }
+ add(get('attempts'),'p',(guided?'步骤 '+a.step_id+' · 第 '+a.attempt+' 次':'整场')+'　'+a.start_ms+'–'+a.end_ms+' ms　覆盖率 '+(100*a.coverage).toFixed(1)+'%　最长缺口 '+a.max_gap_ms+' ms　副动作 '+a.secondary.length+' 个　'+a.issues.join('。'));
+}
+get('footer').textContent=(guided?'动作质量按幅度 30%、动态 30%、保持 25%、系统观测响应 15% 计算。':'没有提示时间，幅度、动态、保持按 30∶30∶25 计算，响应不参与评分。')+(r.demo||r.template_sources.includes('synthetic')?'合成数据仅用于验证计算。':'');
+</script>
+</html>

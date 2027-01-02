@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceVision · 表情动作挑战与评价</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163644;--muted:#56707c;--green:#007764;--line:#d9e4e5}
+body{margin:0;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:#f3f6f6;font-variant-numeric:tabular-nums}
+button,select{font:inherit;cursor:pointer;color:inherit;background:none;border:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #26b39c;outline-offset:3px}
+.bar,.flex,nav,.brand,.controls{display:flex;align-items:center;gap:14px}.flex,.bar{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}.bar,main{width:min(1130px,94%);margin:auto}.bar{height:74px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.6px;gap:9px}nav{gap:6px}nav button{padding:9px 15px;font-weight:600;color:var(--muted);border-radius:8px}
+nav button[aria-current=true],nav button:hover,.soft{background:#e3f3ee;color:var(--green)}
+#source{font-size:13px;color:#906023;background:#fff2d9;border-radius:6px;padding:5px 11px}
+main{padding:26px 0}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,32px);letter-spacing:.5px}h2{font-size:18px}
+small,footer{font-size:13px;color:var(--muted)}.lead{margin-bottom:18px;gap:18px}.lead p{color:var(--muted);margin-top:3px}
+.soft,.mainBtn{padding:10px 18px;border-radius:9px;font-weight:600;white-space:nowrap}.mainBtn{color:white;background:var(--green)}
+.mainBtn:hover,.soft:hover{background:#075f54;color:white}
+.grid{display:grid;grid-template-columns:1.68fr 1fr;gap:18px}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.scene{position:relative;display:grid;grid-template-columns:45% 55%;align-items:center;min-height:343px;padding:23px;color:white;background:radial-gradient(circle at 25% 48%,#1b5363,#103744 55%,#102e40)}
+#figure{width:100%;max-height:282px}
+.stage{padding:5px 12px 5px 18px;min-width:0}.stage .flex{font-size:14px;gap:5px;color:#c0dce0}
+#phase{color:#89f4d1;font-weight:600}#goal{font-size:clamp(29px,3vw,41px);line-height:1.3;margin:12px 0 7px}
+#hint{font-size:16px;min-height:55px;color:#e3f2f5}.track{background:#305667;height:7px;border-radius:10px;margin:14px 0 9px;overflow:hidden}
+#meter{background:#74eac4;height:100%;width:0}#now{margin-top:13px;border-top:1px solid #41606f;padding-top:12px}
+.steps{padding:18px 20px;display:flex;flex-direction:column;gap:6px}.steps h2{margin:0 1px 4px}
+.jump{display:grid;grid-template-columns:29px minmax(72px,1fr) auto;align-items:center;text-align:left;gap:8px;padding:10px 12px;border-radius:9px;border:1px solid transparent;width:100%;flex:1}
+.jump:hover{background:#f4f7f7}.jump[aria-current=true]{background:#e8f6f1;border-color:#96cebe;color:#006d5b}
+.jump strong{font-size:16px}.jump i{font:600 13px "Segoe UI",sans-serif;color:#63838a}.jump span{font-size:13px;color:#526c75}
+.jump span.issue{color:#a7571c}.jump[aria-current=true] i{color:var(--green)}
+#note{grid-column:1/-1;min-height:82px;font-size:15px;padding:14px 20px;display:flex;gap:16px;align-items:center;background:#f8fbfa;border-top:1px solid #e4ebec}
+#note b{white-space:nowrap;color:var(--green)}#note p{line-height:1.75}
+.time{padding:17px 23px;margin-top:16px}.time h2{font-size:16px}.time .flex{flex-wrap:wrap}
+#chart{display:block;width:100%;height:77px;margin-top:10px;cursor:pointer}
+#seek{width:100%;margin:0;display:block;accent-color:var(--green);cursor:pointer}
+.controls{margin-top:15px;flex-wrap:wrap;gap:12px}#play{min-width:102px}#clock{font:600 15px Consolas,monospace}
+#rate{border:1px solid var(--line);padding:6px;border-radius:6px}.spacer{flex:1}
+footer{display:flex;gap:6px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+iframe{display:block;border:0;width:100%;height:calc(100vh - 75px)}[hidden]{display:none!important}
+@media(min-width:951px) and (max-height:880px){
+.bar{height:58px}main{padding:14px 0}.lead{margin-bottom:12px}.lead p{font-size:14px}h1{font-size:26px}
+.scene{min-height:256px;padding:10px 22px}#figure{max-height:235px}
+#goal{font-size:34px;margin:6px 0}#hint{min-height:32px}.track{margin:9px 0}#now{margin-top:8px;padding-top:8px}
+.steps{padding:12px 15px;gap:3px}.jump{padding:6px 12px}#note{padding:9px 18px;min-height:65px}
+.time{margin-top:12px;padding:11px 18px}#chart{height:58px;margin-top:4px}.controls{margin-top:9px}footer{margin-top:9px}
+iframe{height:calc(100vh - 59px)}
+}
+@media(max-width:950px){.bar{height:auto;flex-wrap:wrap;padding:12px 0;gap:8px}nav{order:3;width:100%;justify-content:space-between}nav button{font-size:14px;padding:8px}.grid{grid-template-columns:1fr}.scene{min-height:265px}.steps{display:grid;grid-template-columns:1fr 1fr;padding:12px}.steps .flex{grid-column:1/-1}.jump{grid-template-columns:23px auto}.jump span{grid-column:2}.lead p{font-size:14px}iframe{height:calc(100vh - 110px)}}
+@media(max-width:580px){.scene{grid-template-columns:38% 62%;padding:12px}.stage{padding:6px}.stage .flex{font-size:12px}.jump{padding:6px;gap:2px}main{padding:14px 0}nav{gap:1px}nav button{font-size:13px;padding:6px 4px}.lead .mainBtn{display:none}#note{display:block;padding:12px 16px}.time{padding:14px}.controls{gap:8px}.soft,.mainBtn{padding:8px 10px}.steps{gap:2px}#source{padding:5px}.brand{font-size:18px}}
+</style>
+<header><div class="bar">
+<div class="brand"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#0c6e64"/><path d="M7 13V8h5M22 8h5v5M7 21v5h5M22 26h5v-5M12 19q5 6 10 0" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"/><g fill="#9bf4d0"><circle cx="13" cy="14" r="1.7"/><circle cx="21" cy="14" r="1.7"/></g></svg>FaceVision</div>
+<nav aria-label="演示章节"><button>挑战回放</button><button>评分与纠错</button><button>DTW 对齐</button><button>实验对照</button></nav>
+<span id="source">合成演示 · 离线</span></div></header>
+<main id="home">
+<div class="flex lead"><div><h1>表情动作挑战</h1><p>从五个动作看顺序、幅度、节奏与保持稳定性</p></div><button class="mainBtn" id="result">查看成绩　→</button></div>
+<div class="grid">
+<div class="panel">
+<div class="scene">
+<svg id="figure" viewBox="0 0 264 280" role="img" aria-label="根据合成信号绘制的动作示意图">
+<defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#80c2cc" opacity=".23"/></pattern></defs>
+<rect width="264" height="280" fill="url(#dots)"/>
+<path d="M22 49V23H48 M216 23H242V49 M242 221V247H216 M48 247H22V221" stroke="#66d7bf" stroke-width="2" fill="none"/>
+<g id="face"><path d="M132 33C181 33 213 67 211 123C210 176 181 231 132 236C83 231 54 176 53 123C51 67 83 33 132 33Z" fill="#174756" stroke="#a9dedf" stroke-width="2.4"/>
+<g stroke="#4b8492" stroke-width="1" fill="none"><path d="M54 120L94 63 132 35 169 63 210 120 183 164 176 200 132 235 88 200 81 164Z M81 164L132 151 183 164M81 164L94 63 169 63 183 164M94 63L132 85 169 63M88 200L132 213 176 200M132 35V85" opacity=".7"/></g>
+<g id="brows" stroke="#9beddc" stroke-width="5" stroke-linecap="round" fill="none"><path d="M72 98Q94 86 111 96M153 96Q170 86 192 98"/></g>
+<g fill="#d9faf1"><ellipse id="eyeL" cx="94" cy="120" rx="8" ry="10"/><ellipse id="eyeR" cx="170" cy="120" rx="8" ry="10"/></g>
+<path d="M132 121L125 148Q130 153 139 150" stroke="#8ac4ca" fill="none" stroke-width="3" stroke-linecap="round"/>
+<path id="mouth" fill="#0c3241" stroke="#8af4cc" stroke-width="4" stroke-linecap="round"/>
+<g fill="#75e4ce"><circle cx="54" cy="120" r="3"/><circle cx="210" cy="120" r="3"/><circle cx="81" cy="164" r="3"/><circle cx="183" cy="164" r="3"/><circle cx="132" cy="235" r="3"/><circle cx="94" cy="63" r="2.7"/><circle cx="169" cy="63" r="2.7"/></g>
+</g>
+<text x="132" y="272" text-anchor="middle" fill="#b3d4dc" font-size="12">动作示意 · 非摄像头画面</text>
+</svg>
+<div class="stage">
+<div class="flex"><span id="phase"></span><span id="number"></span></div>
+<h2 id="goal"></h2><p id="hint"></p>
+<div class="track"><div id="meter"></div></div>
+<div class="flex"><span id="progressName">连续观测</span><span id="percent"></span></div>
+<div class="flex" id="now"><span>主标签</span><b id="observed"></b></div>
+</div></div>
+<div id="note"><b id="noteTitle"></b><p id="advice"></p></div></div>
+<div class="steps panel" id="steps"><div class="flex"><h2>关键片段</h2><small>点击跳转</small></div></div>
+</div>
+<div class="panel time">
+<div class="flex"><h2>动作强度与采集时间</h2><small>绿色为合成强度　橙色为缺测　虚线为提示</small></div>
+<svg id="chart" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-label="五步挑战强度曲线"></svg>
+<input id="seek" type="range" step="1" min="0" value="0" aria-label="逐帧定位">
+<div class="controls"><button class="mainBtn" id="play">▶　播放</button><button class="soft" id="restart">从头播放</button><span id="clock"></span><span class="spacer"></span>
+<label>速度 <select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<button class="soft" id="end">跳到结算</button></div></div>
+<footer><span>空格 播放或暂停　·　← → 逐帧　·　1–4 切换章节</span><span>仅评价可见动作。真人示范、盲评与独立验证待补。</span></footer>
+</main>
+<div id="reports"></div>
+<script type="application/json" id="payload">__DEFENSE_DATA__</script>
+<script>
+const $=id=>document.getElementById(id);
+const {states,frames,score,pages}=JSON.parse($('payload').textContent);
+const names={smile:'微笑',frown:'皱眉',surprise:'惊讶',open:'张嘴',wink:'单眼闭合',pout:'嘟嘴',neutral:'自然表情'};
+const phases={BASELINE:'静息采集',CUE:'动作提示',PERFORM:'动作采集',RESET:'放松复位',RETRY:'准备补测',DONE:'挑战完成'};
+const nav=Array.from(document.querySelectorAll('nav button')), reports=[], buttons=[];
+const last=frames.length-1, end=frames[last][0], dt=frames[1][0]-frames[0][0];
+let index=0,playing=false,chapter=0,prev=0,position=0;
+const set=(id,v)=>$(id).textContent=v, at=i=>states[frames[i][1]];
+const jump=(label,sub,issue,match)=>{
+ const i=frames.findIndex((f,i)=>match(at(i),f));
+ const b=document.createElement('button');b.className='jump';
+ for(const [tag,value] of [['i',String(buttons.length+1).padStart(2,'0')],['strong',label],['span',sub]]){
+   const e=document.createElement(tag);e.textContent=value;if(issue&&tag==='span')e.className='issue';b.append(e)}
+ b.onclick=()=>{pause();seek(i)};$('steps').append(b);buttons.push({b,i});
+};
+jump('微笑','标准动作',false,(s,f)=>s.label==='smile'&&f[2]>=.55);
+jump('皱眉','遮挡 · 自动补测',true,s=>s.phase==='RETRY');
+jump('皱眉补测','保持波动',false,s=>s.label==='frown'&&s.attempt===2);
+jump('惊讶','识别为张嘴',true,(s,f)=>s.step===3&&s.label==='open'&&f[3]>.8);
+jump('单眼闭合','保持偏短',false,(s,f)=>s.label==='wink'&&f[3]>.8);
+jump('嘟嘴','响应偏慢',false,(s,f)=>s.label==='pout'&&f[3]>.8);
+function face(action,v){
+ const smile=action==='smile'?v:0,frown=action==='frown'?v:0,open=action==='open'?v:0,pout=action==='pout'?v:0;
+ $('face').setAttribute('opacity',action?1:.2);
+ $('eyeL').setAttribute('ry',action==='wink'?10-9*v:10-4*smile);
+ $('eyeR').setAttribute('ry',10-4*smile);
+ $('brows').firstElementChild.setAttribute('d','M72 '+(98-8*frown)+' Q94 86 111 '+(96+12*frown)+' M153 '+(96+12*frown)+' Q170 86 192 '+(98-8*frown));
+ const w=24+12*smile-13*pout,h=179-10*smile+6*frown;
+ $('mouth').setAttribute('d','M'+(132-w)+' '+h+' Q132 '+(177-24*open+19*smile-10*frown-10*pout)+' '+(132+w)+' '+h+' Q132 '+(183+32*open+35*smile-12*frown+16*pout)+' '+(132-w)+' '+h+'Z');
+}
+function render(i){
+ index=Math.max(0,Math.min(last,i));const [t,id,p,v]=frames[index],s=states[id],doing=['CUE','PERFORM'].includes(s.phase),done=s.phase==='DONE';
+ set('phase',phases[s.phase]);set('number',done?'整场结算':'第 '+s.step+' / 5 步'+(s.attempt===2?' · 补测':''));
+ set('goal',done?score.total.toFixed(2)+' 分':s.phase==='BASELINE'?'自然表情':names[score.target[s.step-1]]);
+ set('hint',done?'顺序分 '+score.sequence_score.toFixed(0)+'，匹配质量均值 '+score.quality_mean.toFixed(2):s.hint);
+ set('observed',names[s.label]||'缺测');set('progressName',doing?'连续观测':done?'流程完成':'准备进度');
+ $('meter').style.width=p*100+'%';set('percent',Math.round(p*100)+'%');
+ face(s.label,Math.min(1,v||0));$('seek').value=index;
+ const active=buttons.findIndex(({i})=>at(i).step===s.step&&at(i).attempt===s.attempt);
+ buttons.forEach(({b},k)=>b.setAttribute('aria-current',!done&&s.phase!=='BASELINE'&&active===k));
+ const row=score.operations.find(r=>r.step_id===s.step), details=row?.scores?.hold_detail;
+ const notes=s.notes.length?s.notes.join('。'):!s.label?'遮挡期间不增加保持时长。若缺测持续超过 400 ms，本步将允许补测。':
+ s.step===3&&s.label==='open'?'提示要求惊讶，观测为张嘴。只有眉眼特征也低于模板时才提示调整。':
+ s.label==='frown'&&details?'本次皱眉保持了 '+details.hold_ms+' ms，达到目标。但眉部特征有波动，保持分为 '+row.scores.hold.toFixed(2)+'。':
+ s.label==='wink'&&details?'这一段的稳定分为 '+details.stability.toFixed(0)+'，有效保持 '+details.hold_ms+' / '+details.target_ms+' ms。时长不足使保持分降至 '+row.scores.hold.toFixed(0)+'。':
+ s.label==='pout'?'提示发出 '+row.scores.response_ms+' ms 后才检测到动作，响应分为 '+row.scores.response.toFixed(2)+'。':
+ '进度按连续观测时间估计，正式保持分会同时考虑高强度平台的时长与波动。';
+ set('noteTitle',done?'计分规则':s.notes.length?'本步反馈':'观察提示');
+ set('advice',done?'四次正确动作的平均质量乘以顺序完成度。错做只影响顺序分。':notes);
+ set('clock',(t/1000).toFixed(2)+' / '+(end/1000).toFixed(2)+' s');
+ $('cursor').setAttribute('transform','translate('+t/end*1000+' 0)');
+}
+function chart(){
+ const svg=$('chart'),x=t=>1000*t/end;
+ function add(tag,attrs){let n=document.createElementNS(svg.namespaceURI,tag);for(const a in attrs)n.setAttribute(a,attrs[a]);svg.append(n);return n}
+ for(const y of [16,46,76])add('line',{x1:0,x2:1000,y1:y,y2:y,stroke:'#e3ecec'});
+ for(const a of score.attempts)add('line',{x1:x(a.start_ms),x2:x(a.start_ms),y1:3,y2:76,stroke:'#9bb4ba','stroke-dasharray':'3 4'});
+ let points=[];
+ for(const [t,id,p,v] of frames){
+  if(v==null)add('rect',{x:x(t),y:4,width:x(dt)+.3,height:72,fill:'#f8c88d'});
+  points.push(x(t)+','+(76-60*(v||0)))}
+ add('polygon',{points:'0,76 '+points.join(' ')+' 1000,76',fill:'#d8f4eb'});
+ add('polyline',{points:points.join(' '),stroke:'#08816e','stroke-width':2.3,fill:'none'});
+ add('line',{x1:0,x2:0,y1:1,y2:80,stroke:'#143850','stroke-width':2,id:'cursor'});
+ svg.onclick=e=>{const rect=svg.getBoundingClientRect();pause();seek(Math.round(last*(e.clientX-rect.left)/rect.width))};
+}
+function seek(i){render(i);position=frames[index][0]}
+let requestId;
+function pause(){playing=false;cancelAnimationFrame(requestId);set('play','▶　播放')}
+function tick(timestamp){
+ if(!playing)return;
+ position+=Math.max(0,timestamp-prev)*Number($('rate').value);prev=timestamp;
+ render(Math.floor(position/dt));if(index===last)pause();else requestId=requestAnimationFrame(tick);
+}
+function play(){if(playing)return;if(index===last)seek(0);prev=performance.now();playing=true;set('play','Ⅱ　暂停');requestId=requestAnimationFrame(tick)}
+function show(k){
+ pause();chapter=k;$('home').hidden=!!k;
+ nav.forEach((b,i)=>b.setAttribute('aria-current',k===i));
+ reports.forEach(r=>r.hidden=true);
+ if(k){
+  if(!reports[k]){const f=document.createElement('iframe');f.title=nav[k].textContent;f.setAttribute('sandbox','allow-scripts');
+    f.srcdoc=pages[k-1].replace('</style>','header{display:none}main{padding-top:6px}</style>');
+    reports[k]=f;$('reports').append(f)}
+  reports[k].hidden=false;
+ }
+ window.scrollTo(0,0);
+}
+nav.forEach((b,k)=>b.onclick=()=>show(k));$('result').onclick=()=>show(1);
+$('seek').max=last;$('seek').oninput=e=>{pause();seek(Number(e.target.value))};
+$('restart').onclick=()=>{seek(0);play()};$('end').onclick=()=>{pause();seek(last)};
+$('play').onclick=()=>playing?pause():play();
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(/^[1-4]$/.test(e.key))show(Number(e.key)-1);
+ if(chapter)return;
+ if(e.code==='Space'&&!e.repeat){e.preventDefault();$('play').click()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pause();seek(index+(e.key==='ArrowRight'?1:-1))}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+chart();show(0);seek(buttons[0].i);
+</script></html>

@@ -1,0 +1,5 @@
+{
+  "actions": ["smile", "frown", "surprise", "wink", "pout"],
+  "response_limit_ms": 1500,
+  "templates": "../runs/phase2-synthetic.json"
+}

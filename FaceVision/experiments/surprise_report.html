@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceVision · 惊讶动作专项验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183044;background:#f3f5f7;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:30px 22px 60px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1,h2,h3,p{margin:0}h1{font-size:30px;margin:6px 0}h2{font-size:20px;margin-bottom:8px}h3{font-size:16px;margin-bottom:10px}
+small{color:#007266;letter-spacing:1.5px;font-weight:bold}p,footer{color:#4a6576}article,.box{background:white;border:1px solid #dae3e8;border-radius:15px;padding:22px;margin:18px 0}
+nav{padding:4px;background:#e3eaee;border-radius:11px}button,select{font:inherit;color:#25455b;cursor:pointer;border-radius:8px;padding:7px 12px;border:1px solid #d3dfe5;background:white}
+nav button{border:0;background:transparent}nav button[aria-pressed=true]{background:#17364a;color:white}
+#scope{margin-top:12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.box{margin:14px 0 0;padding:18px}.box:first-child{background:#12354a;color:white}.box:first-child p{color:#d3ebf6}
+strong{display:block;font-size:25px;line-height:1.8}span{display:inline-block}b{color:#007c70}.cols{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:16px}.cols>div,section{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;white-space:nowrap}td,th{padding:7px 10px;border-bottom:1px solid #e1e8ec}td:first-child,th:first-child{text-align:left}th{background:#eef3f5;color:#486276}
+tr:hover{background:#f4fbfa}.positive{background:#e1f5ed;color:#00695a;font-weight:bold}.hint{background:#eef7f6;color:#275850;border-left:3px solid #0b9181;padding:10px 14px;margin-top:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}#plot{display:block;width:100%}#legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:14px}
+#legend span:before{content:'';display:inline-block;width:12px;height:4px;vertical-align:middle;background:var(--c);margin-right:5px}
+footer{font-size:13px}details{margin:12px 0}summary{cursor:pointer;color:#007266}#answer{font-weight:bold;font-size:17px;margin:10px 0}
+@media(max-width:870px){.metrics{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:14px}.box,article{padding:13px}strong{font-size:19px}h1{font-size:24px}select{max-width:100%}}
+</style>
+<main>
+<header><div><small>FACEVISION　 /　 FAMED</small><h1>惊讶动作为什么会被判成微笑？</h1></div>
+<nav><button id="confirm">最终留出组</button><button id="fresh">第一轮验证</button><button id="old">原开发组</button></nav></header>
+<p id="scope"></p><div id="metrics" class="metrics"></div><p class="hint" id="choice"></p>
+<article><h2>01　同一批视频，逐段比较</h2>
+<p>三个动作共用九维特征。每类先找每位训练者最接近的示范，再取最近两人的 DTW 平均距离。第一版选距离最小的类别。第二版在惊讶接近首选且唇间距与其他特征共同支持时复核。</p>
+<div class="cols"><div><h3>原版 · 各动作独立特征和单一模板</h3><section id="before"></section></div>
+<div><h3>新版 · 共用特征和多位示范者</h3><section id="after"></section></div></div>
+<p id="changes" class="hint"></p></article>
+<article><h2>02　查看原片的特征变化</h2>
+<p>曲线表示相对起始参考的变化，不含原视频画面。橙色区间为原版对齐惊讶模板时偏差最集中的区域。</p>
+<div class="controls"><select id="filter" aria-label="筛选">
+<option value="surprise">原任务为惊讶</option><option value="fixed">纠正误判</option><option value="loss">新增误判</option>
+<option value="false">新模型误报惊讶</option><option value="all">全部入选视频</option></select>
+<select id="clip" aria-label="选择原片"></select><button id="next">下一段</button></div>
+<div id="answer"></div><div id="panel">
+<div id="legend"></div><svg id="plot" viewBox="0 0 970 250" role="img" aria-label="六条面部特征的时间曲线"></svg>
+<p class="hint" id="reason"></p>
+<section id="costs"></section><p>距离只在同一算法的三个候选之间比较。两版使用的特征和归一化不同，距离数值不能直接跨版本比较。</p>
+</div></article>
+<article><h2>03　各项修改的影响</h2><section id="variants"></section>
+<p>第二行沿用原版选出的代表原片，改用共用特征及新归一化。第三行允许每类从所有训练示范中选最近的一条。第四行按两名不同训练者的结果判别。第二版只在最终留出组进行独立验证。</p>
+<details open><summary>按参与者查看命中数量</summary><section id="people"></section></details>
+<p id="speed"></p></article>
+<footer>FAMED · Longmore &amp; Tree (2013)。微笑、惊讶沿用任务标签，生气用作皱眉候选。每位参与者有不同造型，片段并非独立人数。仅评价已知三类单动作短片，不推断心理状态或实时挑战效果。<br>冻结记录 <span id="fingerprint"></span></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent);
+const names={smile:'微笑',frown:'皱眉候选',surprise:'惊讶',tie:'平局'},labels=['smile','frown','surprise'];
+const feature={brow_inner:'内眉上提',brow_outer:'外眉上提',eye_wide:'眼睛睁大',smile:'嘴角上扬',jaw:'下颌下降',gap:'唇间距'};
+const colors=['#007e69','#4a5bce','#12a9c4','#c12b60','#b17a00','#8a62a7'];
+const pct=v=>v==null?'—':(100*v).toFixed(1)+'%',total=(a,b)=>a+' / '+b;
+const table=(id,h,r)=>{$(id).innerHTML='<table><thead><tr>'+h.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+r.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>'};
+function matrix(id,m){table(id,['任务 ↓　预测 →',...labels.map(k=>names[k]),'召回率'],labels.map(k=>{let a=m.classes[k];return [names[k],...labels.map(j=>j===k?'<b>'+(a.predictions[j]||0)+'</b>':(a.predictions[j]||0)),pct(a.recall)]}))}
+let current,filtered;
+function show(group){
+ current=data[group];let s=current.summary,a=s.baseline,b=s.refined||s.optimized,x=a.classes.surprise,y=b.classes.surprise;
+ $('confirm').setAttribute('aria-pressed',group==='confirmation');
+ $('fresh').setAttribute('aria-pressed',group==='holdout');$('old').setAttribute('aria-pressed',group==='dev');
+ $('scope').textContent=({confirmation:'Part 2 · 11–20 号，原版与第二版，未参与调参。',holdout:'Part 1 · 1–10 号，原版与第一版。此组后续参与了第二版设计。',dev:'Part 3 · 27–30 号，原版与第一版，用于误差分析和设计。'})[group]+'共 '+current.total+' 段，入选 '+a.n+' 段，排除 '+(current.total-a.n)+' 段。';
+ $('choice').hidden=!s.refined;
+ if(s.refined){
+  const m=s.optimized,z=m.classes.surprise;
+  $('choice').textContent='第一版（默认）在同一组命中 '+total(m.hits,m.n)+'，惊讶命中 '+total(z.tp,z.n)+'，误报 '+z.fp+' 段。上方指标按预先指定的第二版报告。下方可查看两版差异。';
+ }
+ $('metrics').innerHTML=[['惊讶召回率',pct(x.recall),pct(y.recall),'惊讶样本 '+x.n+' 段'],['误报惊讶',x.fp,y.fp,'非惊讶样本 '+(a.n-x.n)+' 段'],['三类总命中率',pct(a.accuracy),pct(b.accuracy),'命中 '+a.hits+' → '+b.hits+' 段'],['宏平均 F1',a.macro_f1.toFixed(3),b.macro_f1.toFixed(3),'三类等权平均']].map(([k,u,v,n])=>'<div class="box">'+k+'<strong>'+u+' → '+v+'</strong><p>'+n+'</p></div>').join('');
+ matrix('before',a);matrix('after',b);
+ $('changes').textContent='惊讶被判成微笑的数量从 '+(x.predictions.smile||0)+' 段变为 '+(y.predictions.smile||0)+' 段。三类合计纠正 '+(s.paired.gain||0)+' 段，新增误判 '+(s.paired.loss||0)+' 段。';
+ table('variants',['方法','总命中率','惊讶召回率','惊讶精确率','惊讶误报','宏平均 F1'],Object.entries({baseline:'原版',shared_one:'共用特征 · 单模板',nearest:'共用特征 · 最近一人',optimized:'第一版 · 最近两人',refined:'第二版 · 惊讶复核'}).filter(([k])=>s[k]).map(([k,l])=>{let z=s[k],r=z.classes.surprise;return [l,pct(z.accuracy),pct(r.recall),pct(r.precision),r.fp,z.macro_f1.toFixed(3)]}));
+ table('people',['编号','入选','原版命中','新版命中','惊讶样本','原版惊讶命中','新版惊讶命中'],s.people.map(p=>[p.person,p.n,p.old,p.new,p.surprise,p.old_tp,p.new_tp]));
+ $('speed').textContent='本机单段距离计算中位耗时约 '+s.median_ms.old_ms.toFixed(1)+' ms → '+s.median_ms.new_ms.toFixed(1)+' ms，不含视觉推理。';
+ $('filter').value='surprise';filter()
+}
+function filter(){
+ filtered=current.predictions.filter(r=>{const m=r.refined||r.optimized;return ({all:true,surprise:r.action==='surprise',fixed:r.action!==r.baseline&&r.action===m,loss:r.action===r.baseline&&r.action!==m,false:r.action!=='surprise'&&m==='surprise'})[$('filter').value]});
+ $('clip').replaceChildren(...filtered.map((r,i)=>new Option(r.key,i)));$('next').disabled=filtered.length<2;render()
+}
+function render(){
+ const r=filtered[$('clip').selectedIndex];$('panel').hidden=!r;
+ if(!r){$('answer').textContent='本组没有符合条件的片段';return}
+ $('answer').textContent='任务为'+names[r.action]+'　·　原版 '+names[r.baseline]+' → 第一版 '+names[r.optimized]+(r.refined?' → 第二版 '+names[r.refined]:'')+(r.evidence?'（复核依据 '+r.evidence.split('|').map(k=>feature[k]).join('、')+'）':'');
+ const t=r.curve[0].length-1,x=i=>54+890*i/t,low=Math.min(-.05,...r.curve.flat()),high=Math.max(.12,...r.curve.flat()),y=v=>204-184*(v-low)/(high-low);
+ const start=(r.error_start_ms-r.start)/50,end=(r.error_end_ms-r.start)/50;
+ let svg=r.error_feature?'<rect x="'+x(start)+'" y="16" width="'+Math.max(2,x(end)-x(start))+'" height="194" fill="#fff0d7"/>':'';
+ for(const v of [high,0,low])svg+='<path d="M54 '+y(v)+'H944" stroke="#c8d6df"/><text x="4" y="'+(y(v)+5)+'" fill="#536979">'+v.toFixed(2)+'</text>';
+ for(let i=0;i<=5;i++)svg+='<text x="'+x(t*i/5)+'" y="234" fill="#536979" text-anchor="middle">'+((r.start+50*t*i/5)/1000).toFixed(2)+' s</text>';
+ r.curve.forEach((a,i)=>svg+='<polyline points="'+a.map((v,j)=>x(j)+','+y(v)).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.5"/>');
+ $('plot').innerHTML=svg;
+ $('reason').textContent=r.error_feature?'原版惊讶模板的主要局部偏差为'+feature[r.error_feature]+'，时段 '+r.error_start_ms+'–'+r.error_end_ms+' ms。':'原版未定位到明显的局部偏差。';
+ table('costs',['候选动作','原版距离','新版距离','新版参考片段'],labels.map(k=>[names[k],Number(r['old_'+k]).toFixed(3),Number(r['new_'+k]).toFixed(3),r['refs_'+k].replace('|',' · ')]))
+}
+$('legend').innerHTML=data.fields.map((k,i)=>'<span style="--c:'+colors[i]+'">'+feature[k]+'</span>').join('');
+$('fingerprint').textContent=data.version.slice(0,16);$('filter').onchange=filter;$('clip').onchange=render;
+$('next').onclick=()=>{$('clip').selectedIndex=($('clip').selectedIndex+1)%filtered.length;render()};
+$('confirm').hidden=!data.confirmation;$('confirm').onclick=()=>show('confirmation');
+if(data.second)$('fingerprint').textContent+=' / '+data.second.slice(0,16);
+$('fresh').onclick=()=>show('holdout');$('old').onclick=()=>show('dev');show(data.confirmation?'confirmation':'holdout');
+</script></html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FaceVision · 评分实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#1d3742;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1090px;margin:auto;padding:32px 20px}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header{font-weight:700;letter-spacing:.6px}header span,p,footer{color:#516974;font-weight:400;font-size:14px}
+h1{font-size:29px;margin:22px 0 12px}h2{font-size:19px;margin:25px 0 5px}p{margin:6px 0 13px}section{padding:22px 28px;background:#133947;color:#cde5e7;border-radius:15px}
+section div{flex:1 1 145px}strong{display:block;font:600 34px/1.5 "Segoe UI",sans-serif;color:#fff}section div:first-child strong{color:#76e9c8}
+.panel,article{background:white;border-radius:12px;border:1px solid #d6e2e6;overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+th,td{padding:10px 15px;border-bottom:1px solid #ecf0f1}th{background:#e6eeee;color:#45616c;font-size:13px;font-weight:600}td:first-child,th:first-child{text-align:left}
+.mark{background:#e5f8f1;color:#066b57;font-weight:600}.warn{background:#fff0d7;color:#885416;padding:11px 18px;border-radius:10px}
+article{padding:17px 20px;flex:1 1 390px}svg{width:100%;display:block;margin:10px 0}b{color:#08745e}em{color:#365bb3;font-style:normal}select{padding:7px;border:1px solid #bdcfd5;border-radius:6px}
+footer{padding:18px 0}.scroll{max-height:340px}thead{position:sticky;top:0}
+@media(max-width:580px){main{padding:18px 12px}section div{flex-basis:110px}th,td{padding:8px}}
+</style>
+<main>
+<header>FaceVision　/　06<span id="run"></span></header>
+<h1>动作评分对照与消融实验</h1>
+<p id="notice" class="warn"></p>
+<section id="kpi"></section>
+<h2>01　相同轨迹，不同算法</h2>
+<p>距离越小，动作越接近模板。成对排序衡量同类样本比异类更接近指定模板的比例，按模板类别平均。首选命中按测试片段统计，平局不计命中。</p>
+<div class="panel" id="methods"></div>
+<p id="cost"></p>
+<div class="row">
+<article>快慢变化下的同类距离<div id="tempo"></div></article>
+<article id="path">首个慢速样本的对齐路径</article>
+</div>
+<h2>02　去掉一个评分分项会发生什么</h2>
+<p id="rating"></p>
+<div id="quality" class="panel"></div>
+<p>去掉整项后将剩余权重重新归一化。下表为各条件下的平均动作质量分，分数较高不一定代表判断更准确。</p>
+<div id="conditions" class="panel"></div>
+<h2>03　动作错误定位</h2>
+<p>每种输入用 480 组已知编辑位置的五步构造序列，另有 120 组相邻交换。静态预测从随包 scene_cv.csv 按真值类别重采样，保留误识别符号。此项没有真人连续视频。</p>
+<div class="panel" id="sequence"></div>
+<h2>04　样本检查</h2>
+<div class="row"><p id="counts"></p><select id="filter" aria-label="筛选样本"><option value="">全部片段</option><option value="miss">仅首选未命中</option></select></div>
+<div class="panel scroll" id="items"></div>
+<footer id="foot"></footer>
+</main>
+<script id="data" type="application/json">__STUDY__</script>
+<script>
+const $=id=>document.getElementById(id),r=JSON.parse($('data').textContent),c=r.config,sim=c.source==='synthetic';
+const names={smile:'微笑',frown:'皱眉',surprise:'惊讶',open:'张嘴',wink:'单眼闭合',pout:'嘟嘴',normal:'正常',fast:'快起快落',slow:'慢起慢落',short:'保持不足',distort:'局部变形',jitter:'幅度波动',weak:'偏弱',tie:'并列',dtw:'约束 DTW',linear:'线性重采样',uniform:'改用等权特征',no_shape:'去掉形状归一化',absolute:'去掉静息基线',first:'改用首段示范',full:'完整评分',no_hold:'去掉保持分',no_stability:'去掉稳定性',no_duration:'去掉时长限制',no_dynamic:'去掉动态分',no_amplitude:'去掉幅度分'};
+const name=k=>Object.hasOwn(names,k)?names[k]:k,num=(x,n=2)=>x==null?'—':x.toFixed(n),pct=x=>x==null?'—':num(100*x,1)+'%';
+function el(p,t,s=''){const e=document.createElement(t);e.textContent=s;p.append(e);return e}
+function table(id,heads,rows,mark=false){
+ const root=$(id);root.replaceChildren();const t=el(root,'table'),h=el(el(t,'thead'),'tr');heads.forEach(x=>el(h,'th',x));const body=el(t,'tbody');
+ rows.forEach((vs,i)=>{const tr=el(body,'tr');if(!i&&mark)tr.className='mark';vs.forEach(v=>el(tr,'td',v))});
+ if(!rows.length)el(root,'p','　没有符合条件的记录。');
+}
+$('run').textContent='种子 '+c.seed+'　/　'+c.classes.length+' 类动作';
+$('notice').textContent=sim?'受控合成实验 · 未采集真人动作。不同帧率重复采样同一信号，不能作为独立真人样本。':
+ (c.shared_people.length?'同人跨场次验证，不支持跨人泛化结论。':'按匿名参与者分组验证。')+'仅统计经人工确认且通过筛查的片段。';
+for(const [k,v] of [['训练示范',c.train_count],['留出测试',c.test_count],['候选配对',c.test_count*c.classes.length],['排除记录',r.skipped.length]])el(el($('kpi'),'div',k),'strong',v);
+table('methods',['算法','同类距离 ↓','异类距离','成对排序 ↑','首选命中 ↑','耗时中位数 / ms'],r.methods.map(m=>[name(m.method),num(m.same,4),num(m.other,4),pct(m.rank),pct(m.top1),num(m.median_ms,3)]),true);
+$('cost').textContent='计时只覆盖距离计算，每对预热一次再测 '+c.repeats+' 次。横线表示未测。';
+const tempo=r.by_condition.filter(x=>['normal','fast','slow'].includes(x.group));
+table('tempo',['条件','DTW','线性'],(tempo.length?tempo:r.by_condition).map(x=>[name(x.group),num(x.dtw_distance,4),num(x.linear_distance,4)]));
+const trace=r.trace,svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+svg.setAttribute('viewBox','0 0 420 142');
+function curve(points,color,width){const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('fill','none');line.setAttribute('points',points);line.setAttribute('stroke',color);line.setAttribute('stroke-width',width);svg.append(line)}
+curve('10,8 10,132 409,132','#bcced0',1);curve('10,132 409,8','#92a8cd',2);
+curve(trace.path.map(([i,j])=>(10+399*i/(trace.user_shape.length-1))+','+(132-124*j/(trace.template_shape.length-1))).join(' '),'#09866b',3);
+$('path').textContent=name(trace.action)+' · '+name(r.trace_condition)+' · 对齐路径';$('path').append(svg);
+el($('path'),'p','横轴为测试进度，纵轴为模板进度。绿色为 DTW，蓝色为等进度对齐。');
+$('rating').textContent=sim?'同一合成个体、动作、帧率内，比较正常与四种人为扰动。预设正常优先，同分算半次命中。此排序没有人工评分。':
+ '比较同一人同一动作的片段，使用共同评分者的平均分排序。双人非平局一致率 '+pct(r.reviewers.agreement)+'，共 '+r.reviewers.pairs+' 对。无评分时不显示排序结果。';
+table('quality',['方案','平均质量分','可比片段对','排序一致率 ↑'],r.quality.map(x=>[name(x.method),num(x.mean),x.pairs,pct(x.rank)]),true);
+const ks=r.quality.map(x=>x.method);
+table('conditions',['条件','片段数',...ks.map(name)],r.by_condition.map(x=>[name(x.group),x.count,...ks.map(k=>num(x[k]))]));
+table('sequence',['输入与算法','精确率','召回率','定位 F1','整组完全一致','交换检出率'],r.sequence.map(x=>[(x.source==='symbols'?'无噪声':'静态预测')+' · '+(x.method==='edit'?'编辑距离':'逐位比较'),pct(x.precision),pct(x.recall),num(x.f1,3),pct(x.exact),pct(x.swap_detected)]));
+$('counts').textContent='DTW 首选未命中 '+r.failures+' 段。分项与完整分数保留在 scores.csv。';
+r.by_condition.forEach(x=>el($('filter'),'option',name(x.group)).value=x.group);
+function refresh(){const f=$('filter').value;table('items',['编号','匿名组','目标','条件','FPS','首选','幅度','动态','保持','质量'],r.items.filter(x=>!f||(f==='miss'?x.dtw_top!==x.action:x.condition===f)).map(x=>[x.clip,x.person,name(x.action),name(x.condition),num(x.fps,1),name(x.dtw_top),num(x.amplitude),num(x.dynamic),num(x.hold),num(x.full)]))}
+$('filter').onchange=refresh;refresh();$('foot').textContent='Python '+c.python+'　·　NumPy '+c.numpy+'　·　详见 summary.json、pairs.csv 和 alignment.json';
+</script></html>

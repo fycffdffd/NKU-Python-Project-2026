@@ -1,0 +1,5 @@
+{
+  "actions": ["frown", "smile"],
+  "templates": "../runs/public-study/results/compact/templates.json",
+  "matcher": "../runs/surprise-v1/frozen/model.json"
+}

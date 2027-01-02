@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceVision · 动作轨迹对齐</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17374a;background:#f2f5f6;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:28px 28px 50px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #d2dfe1;padding-bottom:16px}strong{font-size:17px;letter-spacing:2px}small,footer,.muted{color:#56707c;font-size:13px}
+h1{font-size:28px;letter-spacing:1px;margin:22px 0 12px}h2{font-size:17px;margin:0}p{margin:8px 0 0}
+select{max-width:100%;font:inherit;color:inherit;border:1px solid #cbd8db;background:white;padding:6px 12px;border-radius:7px}
+.summary{background:#123a4b;color:white;border-radius:13px;display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;padding:21px 0}
+.summary>div{padding:0 24px;border-right:1px solid #365867}.summary>div:last-child{border:none}.summary b{display:block;font-size:29px;font-weight:600}.summary span{font-size:13px;color:#c8dbe1}#score{color:#73e2cc}
+section{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin:16px 0}
+article{min-width:0;background:white;border:1px solid #dce5e7;border-radius:12px;padding:18px 20px}
+svg{display:block;width:100%;margin:12px 0;cursor:crosshair;touch-action:pan-y}svg text{fill:#536d79;font-size:12px}
+.legend{font-size:13px;margin:10px 0}.legend span{margin-right:14px}#note{padding:10px 16px;background:#fff2de;border-radius:8px;color:#844001;margin-top:15px}
+input{width:100%;accent-color:#007b71}label{display:block;font-weight:600}#cursor{color:#00756b}
+.bar{display:grid;grid-template-columns:112px auto 68px;align-items:center;gap:10px;margin-top:9px;font-size:14px}.bar i{height:8px;background:#eaf0f2;border-radius:3px}.bar em{height:100%;display:block;background:#1a8a80;border-radius:3px}.bar b{text-align:right;font-weight:500}
+footer{margin-top:16px}details{margin-top:16px;white-space:pre-line}
+@media(max-width:800px){section{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr;row-gap:16px}.summary>div{padding:0 14px}.summary b{font-size:23px}main{padding:14px}article{padding:15px}h1{font-size:23px}}
+</style>
+<main>
+<header><strong>FaceVision　/　03</strong><small id="source"></small></header>
+<div class="row"><h1>动作轨迹对齐</h1><select id="cases" aria-label="选择动作片段"></select></div>
+<div class="summary">
+<div><span>动态相似度 · 满分 100</span><b id="score"></b></div>
+<div><span>DTW 平均距离</span><b id="distance"></b></div>
+<div><span>线性对照距离</span><b id="linear"></b></div>
+<div><span>匹配路径格数</span><b id="length"></b></div>
+</div>
+<div id="note"></div>
+<section>
+<article>
+<div class="row"><h2>对齐后的特征变化</h2><select id="features" aria-label="选择动作特征"></select></div>
+<div class="legend"><span style="color:#007a70">━ 当前动作</span><span style="color:#5760bd">┅ 对齐模板</span><span style="color:#ad5b0e">▧ 主要偏差区间</span></div>
+<svg id="curves" viewBox="0 0 600 264" aria-label="按用户时间排列的形状曲线"></svg>
+<label for="step">匹配位置　<span id="cursor"></span></label>
+<input type="range" min="0" step="1" id="step" aria-label="逐格回放">
+<div id="values" class="muted"></div>
+</article>
+<article>
+<h2>最优匹配路径</h2>
+<div class="legend"><span style="color:#007a70">━ DTW</span><span>┅ 等进度线</span></div>
+<svg id="path" viewBox="0 0 390 277" aria-label="横轴为当前动作时间，纵轴为模板时间"></svg>
+<p class="muted" id="stretch"></p>
+</article>
+</section>
+<section>
+<article><h2>各特征对平均距离的贡献</h2><div id="contrib"></div><p class="muted">各项之和为形状距离，另加时间拉伸代价才得到 DTW 平均距离。</p></article>
+<article><h2>各阶段平均偏差</h2><div id="phase"></div><p class="muted">阶段由模板的动作强度划分。两张条形图各自按最大值缩放。</p></article>
+</section>
+<details id="skipped"><summary>未评分的事件</summary><div id="reasons"></div></details>
+<footer>拖动滑块或点击图表逐格检查。特征值已消除整体幅度影响，同一时刻匹配多个模板点时，曲线显示均值，下方读数显示当前匹配点。动态分仅描述动作形状及节奏差异，不能代表识别准确率或综合成绩。</footer>
+</main>
+<script id="data" type="application/json">__DTW_REPORT__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const labels={smile:'嘴角上扬',width:'嘴宽',cheek:'面颊收紧',gap:'唇距',brow_down:'眉毛下压',brow:'眉眼间距',inner_gap:'眉头间距',ear_max:'较大眼裂比',brow_inner:'内眉上抬',brow_outer:'外眉上抬',eye_wide:'睁眼幅度',jaw:'下颌张开',blink_diff:'两眼闭合差',eye_ratio:'眼裂比例',blink_min:'较小闭眼系数',pucker:'收唇',funnel:'唇部收拢',onset:'起势',hold:'保持',release:'回落'};
+const f=(x,n=4)=>x.toFixed(n), sec=x=>f(x/1000,2)+' s';
+const set=(id,v)=>$(id).textContent=v;
+let r,aligned,positions;
+data.results.forEach((a,i)=>$('cases').add(new Option(a.title,i)));
+$('cases').selectedIndex=data.demo?data.results.length-1:0;
+$('skipped').hidden=!data.skipped.length;set('reasons',data.skipped.join('\n'));
+function bars(id,values){
+ const entries=Object.entries(values).sort((a,b)=>b[1]-a[1]),max=Math.max(1e-10,...Object.values(values));
+ $(id).replaceChildren();
+ for(const [k,v] of entries){
+   const row=document.createElement('div');row.className='bar';
+   row.innerHTML='<span></span><i><em style="width:'+100*v/max+'%"></em></i><b>'+f(v)+'</b>';
+   row.firstChild.textContent=labels[k]||k;$(id).append(row)
+ }
+}
+function plot(id,xs,ys,yLabel,lines,band){
+ const plot=$(id), W=plot.viewBox.baseVal.width,H=plot.viewBox.baseVal.height;
+ const X=x=>52+(W-72)*x, Y=y=>H-38-(H-65)*y;
+ let s='<text x="5" y="13">'+yLabel+'</text>';
+ for(let i=0;i<=4;i++){
+   const t=i/4;
+   s+='<path stroke="#e3e9eb" d="M52 '+Y(t)+'H'+X(1)+' M'+X(t)+' 27V'+Y(0)+'"/>';
+   s+='<text x="45" y="'+(Y(t)+4)+'" text-anchor="end">'+ys(t)+'</text><text x="'+X(t)+'" y="'+(H-18)+'" text-anchor="middle">'+xs(t)+'</text>'
+ }
+ s+='<text x="'+X(.5)+'" y="'+(H-1)+'" text-anchor="middle">当前动作时间 / 秒</text>';
+ if(band)s+='<rect x="'+X(band[0])+'" y="27" width="'+Math.max(3,X(band[1])-X(band[0]))+'" height="'+(H-65)+'" fill="#ffcb80" opacity=".38"/>';
+ for(const [xy,color,dash] of lines)s+='<polyline fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+xy.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/>';
+ s+='<line id="'+id+'line" y1="27" y2="'+Y(0)+'" stroke="#c46619" stroke-dasharray="3 3"/><circle id="'+id+'dot" r="5" fill="#b35009" stroke="#fff" stroke-width="2"/>';
+ plot.innerHTML=s;
+ plot.onclick=e=>{
+   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse());
+   let best=Infinity;
+   positions.forEach(([x,y],idx)=>{const d=(X(x)-p.x)**2+(id==='path'?(Y(y)-p.y)**2:0);
+     if(d<best){best=d;$('step').value=idx}});
+   cursor();
+ };
+ return (x,y)=>{const dot=$(id+'dot'),line=$(id+'line');dot.setAttribute('cx',X(x));dot.setAttribute('cy',Y(y));
+   line.setAttribute('x1',X(x));line.setAttribute('x2',X(x))};
+}
+let movePath,moveCurve,scale;
+function cursor(){
+ const a=+$('step').value,[i,j]=r.path[a],k=$('features').selectedIndex;
+ const u=r.user_shape[i][k],v=r.template_shape[j][k];
+ set('cursor',(a+1)+' / '+r.path.length+'　'+sec(r.start_ms+i*r.dt_ms)+' → '+sec(j*r.dt_ms));
+ set('values','当前 '+f(u,3)+'　模板 '+f(v,3)+'　差值 '+f(u-v,3)+'　该格距离 '+f(r.local_costs[a]));
+ movePath(...positions[a]);moveCurve(positions[a][0],scale(u))
+}
+function curves(){
+ const k=$('features').selectedIndex, u=r.user_shape.map(p=>p[k]),v=aligned.map(p=>p.reduce((s,j)=>s+r.template_shape[j][k],0)/p.length);
+ const lo=Math.min(0,...u,...v)-.08,hi=Math.max(0,...u,...v)+.08;
+ scale=y=>(y-lo)/(hi-lo);
+ const coords=list=>list.map((y,i)=>[i/(u.length-1),scale(y)]), b=r.worst_region,dur=(u.length-1)*r.dt_ms;
+ moveCurve=plot('curves',x=>f((r.start_ms+x*dur)/1000,2),y=>f(lo+y*(hi-lo),2),'相对形状值',
+ [[coords(v),'#5760bd','6 4'],[coords(u),'#007a70','none']],b?[(b.start_ms-r.start_ms)/dur,(b.end_ms-r.start_ms)/dur]:null);
+ cursor();
+}
+function select(){
+ r=data.results[$('cases').selectedIndex];
+ set('source',(data.demo?'合成对照实验':r.title)+'　/　'+(r.template_source==='synthetic'?'合成模板':'V9 示范模板'));
+ set('score',f(r.score,2));set('distance',f(r.distance));set('linear',f(r.linear_distance));set('length',r.path.length);
+ const b=r.worst_region;
+ set('note', b?'主要偏差出现在'+labels[b.phase]+'阶段的 '+sec(b.start_ms)+' – '+sec(b.end_ms)+'。'+labels[b.feature]+'在 '+sec(b.feature_peak_ms)+' 的形状值比模板'+(b.signed_error>0?'高 ':'低 ')+f(Math.abs(b.signed_error),3)+'。':'对齐后各特征一致，没有可定位的形状偏差。');
+ set('stretch','非对角步 '+r.stretch_steps+' 次，拉伸代价均值 '+f(r.stretch_cost/r.path.length)+'。斜率变化反映两条轨迹的进度差异。');
+ bars('contrib',r.feature_contributions);bars('phase',r.phase_mean_errors);
+ $('features').replaceChildren();r.keys.forEach(k=>$('features').add(new Option(labels[k]+' · '+k,k)));
+ $('features').value=b?b.feature:r.keys[0];
+ const m=r.user_shape.length,n=r.template_shape.length;
+ positions=r.path.map(([i,j])=>[i/(m-1),j/(n-1)]);
+ aligned=r.user_shape.map(()=>[]); r.path.forEach(([i,j])=>aligned[i].push(j));
+ $('step').max=r.path.length-1;
+ $('step').value=b?r.path.findIndex(([i,j])=>r.start_ms+i*r.dt_ms===b.feature_peak_ms&&j*r.dt_ms===b.template_ms):0;
+ movePath=plot('path',x=>f((r.start_ms+x*(m-1)*r.dt_ms)/1000,2),y=>f(y*(n-1)*r.dt_ms/1000,2),'模板时间 / 秒',
+ [[[[0,0],[1,1]],'#a3b4bf','5 5'],[positions,'#007a70','none']]);
+ curves();
+}
+$('cases').onchange=select;$('features').onchange=curves;$('step').oninput=cursor;select();
+</script>
+</html>

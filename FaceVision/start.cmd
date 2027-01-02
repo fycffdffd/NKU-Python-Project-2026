@@ -18,7 +18,12 @@ if not errorlevel 1 goto launch
 if errorlevel 1 goto fail
 :launch
 if /i "%~1"=="--self-check" goto test
+if /i "%~1"=="--study" goto study
 "%APP%" main.py %*
+if errorlevel 1 goto fail
+exit /b 0
+:study
+"%APP%" experiments\study_wizard.py
 if errorlevel 1 goto fail
 exit /b 0
 :test
