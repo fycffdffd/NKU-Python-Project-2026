@@ -45,7 +45,7 @@ const fmt=x=>x==null?'—':x.toFixed(2), guided=r.mode==='guided', bad=r.status=
 function add(host,tag,txt='',cls=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=txt;host.appendChild(e);return e;
 }
-get('mode').textContent=[r.demo?'合成演示':r.template_sources.includes('synthetic')?'合成模板联调':'V9 单人评价',
+get('mode').textContent=[r.demo?'合成演示':r.template_sources.includes('synthetic')?'合成模板联调':'FaceVision 单人评价',
  guided?'按提示挑战':'自由回放',bad?'未完成':r.status==='sequence_only'?'仅顺序练习':'已完成'].join('   /   ');
 for(const [title,val] of [['综合分',fmt(r.total)],['顺序分',fmt(r.sequence_score)],['匹配质量均值',fmt(r.quality_mean)],['匹配步数',r.matched+' / '+r.steps]]){
  const cell=add(get('top'),'div');add(cell,'span',title);add(cell,'strong',val);

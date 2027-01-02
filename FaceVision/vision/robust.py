@@ -1,9 +1,10 @@
-"""V9 局部遮挡复核和张嘴/惊讶二次判别。模型仅使用数值数组。"""
+"""V11 局部遮挡复核和张嘴/惊讶二次判别。模型仅使用数值数组。"""
 from functools import lru_cache
 from pathlib import Path
 import cv2
 import numpy as np
 from .signals import ACTIONS
+from .occluded import review_texture
 from .review import redistribute
 
 MODEL=Path(__file__).resolve().parents[1]/"models/robust.npz"
@@ -282,7 +283,7 @@ def fuse_regions(branch,logits,extra,c):
     return candidate
 
 
-def recover(mask,x,im,r,scores,levels):
+def recover(mask,x,im,r,scores,levels,anchor=None):
     if len(mask)!=1:
         return None,dict.fromkeys(ACTIONS,0.)
     mouth=mask[0]=="mouth"
@@ -302,6 +303,10 @@ def recover(mask,x,im,r,scores,levels):
     local={"fabric":"cloth","mouth":"flat","glare":"shade","eye":"plain"}[branch]
     extra=apply(local,regions(local,x,crop,pts,base))
     logits=fuse_regions(branch,logits,extra,r.quality["adjusted"])
+    logits=review_texture(branch,logits,extra,crop,base,r.quality)
+    if branch=="fabric" and logits.max()>=.24:
+        from .relative import relative_vote
+        logits=relative_vote(logits,crop,anchor,r.quality)
     peak=np.max(logits)
     q=r.quality
     q["occlusion_branch"]=branch

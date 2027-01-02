@@ -1,4 +1,4 @@
-"""把 V9 主循环接到单人评价引擎。摄像头等待显示确认，视频不合成提示。"""
+"""把 FaceVision 主循环接到单人评价引擎。摄像头等待显示确认，视频不合成提示。"""
 import csv
 from pathlib import Path
 

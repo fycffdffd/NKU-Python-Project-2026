@@ -1,0 +1,595 @@
+{
+  "original": {
+    "n": 160,
+    "correct": 153,
+    "accuracy": 0.95625,
+    "per_class": {
+      "neutral": {
+        "n": 30,
+        "correct": 30,
+        "predicted": 32,
+        "recall": 1.0,
+        "precision": 0.9375,
+        "f1": 0.967741935483871
+      },
+      "smile": {
+        "n": 30,
+        "correct": 29,
+        "predicted": 29,
+        "recall": 0.9666666666666667,
+        "precision": 1.0,
+        "f1": 0.9830508474576272
+      },
+      "frown": {
+        "n": 20,
+        "correct": 19,
+        "predicted": 19,
+        "recall": 0.95,
+        "precision": 1.0,
+        "f1": 0.9743589743589743
+      },
+      "surprise": {
+        "n": 30,
+        "correct": 28,
+        "predicted": 30,
+        "recall": 0.9333333333333333,
+        "precision": 0.9333333333333333,
+        "f1": 0.9333333333333333
+      },
+      "open": {
+        "n": 20,
+        "correct": 18,
+        "predicted": 19,
+        "recall": 0.9,
+        "precision": 0.9473684210526315,
+        "f1": 0.9230769230769231
+      },
+      "wink": {
+        "n": 10,
+        "correct": 10,
+        "predicted": 10,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "pout": {
+        "n": 20,
+        "correct": 19,
+        "predicted": 19,
+        "recall": 0.95,
+        "precision": 1.0,
+        "f1": 0.9743589743589743
+      }
+    },
+    "confusion": {
+      "neutral": {
+        "neutral": 30,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "smile": {
+        "neutral": 0,
+        "smile": 29,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 1
+      },
+      "frown": {
+        "neutral": 1,
+        "smile": 0,
+        "frown": 19,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "surprise": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 28,
+        "open": 1,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 1
+      },
+      "open": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 2,
+        "open": 18,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "wink": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 10,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "pout": {
+        "neutral": 1,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 19,
+        "no_face": 0,
+        "uncertain": 0
+      }
+    },
+    "accepted": 158,
+    "accepted_accuracy": 0.9683544303797469,
+    "no_face": 0,
+    "flags": 0,
+    "located": null
+  },
+  "low": {
+    "n": 160,
+    "correct": 150,
+    "accuracy": 0.9375,
+    "per_class": {
+      "neutral": {
+        "n": 30,
+        "correct": 29,
+        "predicted": 32,
+        "recall": 0.9666666666666667,
+        "precision": 0.90625,
+        "f1": 0.9354838709677419
+      },
+      "smile": {
+        "n": 30,
+        "correct": 29,
+        "predicted": 31,
+        "recall": 0.9666666666666667,
+        "precision": 0.9354838709677419,
+        "f1": 0.9508196721311475
+      },
+      "frown": {
+        "n": 20,
+        "correct": 18,
+        "predicted": 18,
+        "recall": 0.9,
+        "precision": 1.0,
+        "f1": 0.9473684210526315
+      },
+      "surprise": {
+        "n": 30,
+        "correct": 29,
+        "predicted": 31,
+        "recall": 0.9666666666666667,
+        "precision": 0.9354838709677419,
+        "f1": 0.9508196721311475
+      },
+      "open": {
+        "n": 20,
+        "correct": 18,
+        "predicted": 19,
+        "recall": 0.9,
+        "precision": 0.9473684210526315,
+        "f1": 0.9230769230769231
+      },
+      "wink": {
+        "n": 10,
+        "correct": 8,
+        "predicted": 8,
+        "recall": 0.8,
+        "precision": 1.0,
+        "f1": 0.8888888888888888
+      },
+      "pout": {
+        "n": 20,
+        "correct": 19,
+        "predicted": 19,
+        "recall": 0.95,
+        "precision": 1.0,
+        "f1": 0.9743589743589743
+      }
+    },
+    "confusion": {
+      "neutral": {
+        "neutral": 29,
+        "smile": 1,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "smile": {
+        "neutral": 1,
+        "smile": 29,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "frown": {
+        "neutral": 1,
+        "smile": 0,
+        "frown": 18,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 1
+      },
+      "surprise": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 29,
+        "open": 1,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "open": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 2,
+        "open": 18,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "wink": {
+        "neutral": 0,
+        "smile": 1,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 8,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 1
+      },
+      "pout": {
+        "neutral": 1,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 19,
+        "no_face": 0,
+        "uncertain": 0
+      }
+    },
+    "accepted": 158,
+    "accepted_accuracy": 0.9493670886075949,
+    "no_face": 0,
+    "flags": 0,
+    "located": null
+  },
+  "cloth": {
+    "n": 160,
+    "correct": 136,
+    "accuracy": 0.85,
+    "per_class": {
+      "neutral": {
+        "n": 30,
+        "correct": 25,
+        "predicted": 39,
+        "recall": 0.8333333333333334,
+        "precision": 0.6410256410256411,
+        "f1": 0.7246376811594203
+      },
+      "smile": {
+        "n": 30,
+        "correct": 27,
+        "predicted": 29,
+        "recall": 0.9,
+        "precision": 0.9310344827586207,
+        "f1": 0.9152542372881356
+      },
+      "frown": {
+        "n": 20,
+        "correct": 19,
+        "predicted": 20,
+        "recall": 0.95,
+        "precision": 0.95,
+        "f1": 0.95
+      },
+      "surprise": {
+        "n": 30,
+        "correct": 24,
+        "predicted": 25,
+        "recall": 0.8,
+        "precision": 0.96,
+        "f1": 0.8727272727272727
+      },
+      "open": {
+        "n": 20,
+        "correct": 19,
+        "predicted": 20,
+        "recall": 0.95,
+        "precision": 0.95,
+        "f1": 0.95
+      },
+      "wink": {
+        "n": 10,
+        "correct": 10,
+        "predicted": 11,
+        "recall": 1.0,
+        "precision": 0.9090909090909091,
+        "f1": 0.9523809523809523
+      },
+      "pout": {
+        "n": 20,
+        "correct": 12,
+        "predicted": 15,
+        "recall": 0.6,
+        "precision": 0.8,
+        "f1": 0.6857142857142857
+      }
+    },
+    "confusion": {
+      "neutral": {
+        "neutral": 25,
+        "smile": 2,
+        "frown": 1,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 1,
+        "no_face": 0,
+        "uncertain": 1
+      },
+      "smile": {
+        "neutral": 2,
+        "smile": 27,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 1,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "frown": {
+        "neutral": 1,
+        "smile": 0,
+        "frown": 19,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "surprise": {
+        "neutral": 4,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 24,
+        "open": 0,
+        "wink": 0,
+        "pout": 2,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "open": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 1,
+        "open": 19,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "wink": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 10,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "pout": {
+        "neutral": 7,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 0,
+        "open": 1,
+        "wink": 0,
+        "pout": 12,
+        "no_face": 0,
+        "uncertain": 0
+      }
+    },
+    "accepted": 159,
+    "accepted_accuracy": 0.8553459119496856,
+    "no_face": 0,
+    "flags": 158,
+    "located": 158
+  },
+  "lens": {
+    "n": 160,
+    "correct": 147,
+    "accuracy": 0.91875,
+    "per_class": {
+      "neutral": {
+        "n": 30,
+        "correct": 29,
+        "predicted": 36,
+        "recall": 0.9666666666666667,
+        "precision": 0.8055555555555556,
+        "f1": 0.8787878787878788
+      },
+      "smile": {
+        "n": 30,
+        "correct": 29,
+        "predicted": 30,
+        "recall": 0.9666666666666667,
+        "precision": 0.9666666666666667,
+        "f1": 0.9666666666666667
+      },
+      "frown": {
+        "n": 20,
+        "correct": 18,
+        "predicted": 19,
+        "recall": 0.9,
+        "precision": 0.9473684210526315,
+        "f1": 0.9230769230769231
+      },
+      "surprise": {
+        "n": 30,
+        "correct": 29,
+        "predicted": 32,
+        "recall": 0.9666666666666667,
+        "precision": 0.90625,
+        "f1": 0.9354838709677419
+      },
+      "open": {
+        "n": 20,
+        "correct": 17,
+        "predicted": 18,
+        "recall": 0.85,
+        "precision": 0.9444444444444444,
+        "f1": 0.8947368421052632
+      },
+      "wink": {
+        "n": 10,
+        "correct": 6,
+        "predicted": 6,
+        "recall": 0.6,
+        "precision": 1.0,
+        "f1": 0.75
+      },
+      "pout": {
+        "n": 20,
+        "correct": 19,
+        "predicted": 19,
+        "recall": 0.95,
+        "precision": 1.0,
+        "f1": 0.9743589743589743
+      }
+    },
+    "confusion": {
+      "neutral": {
+        "neutral": 29,
+        "smile": 1,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "smile": {
+        "neutral": 1,
+        "smile": 29,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "frown": {
+        "neutral": 2,
+        "smile": 0,
+        "frown": 18,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "surprise": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 29,
+        "open": 1,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "open": {
+        "neutral": 0,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 3,
+        "open": 17,
+        "wink": 0,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "wink": {
+        "neutral": 3,
+        "smile": 0,
+        "frown": 1,
+        "surprise": 0,
+        "open": 0,
+        "wink": 6,
+        "pout": 0,
+        "no_face": 0,
+        "uncertain": 0
+      },
+      "pout": {
+        "neutral": 1,
+        "smile": 0,
+        "frown": 0,
+        "surprise": 0,
+        "open": 0,
+        "wink": 0,
+        "pout": 19,
+        "no_face": 0,
+        "uncertain": 0
+      }
+    },
+    "accepted": 160,
+    "accepted_accuracy": 0.91875,
+    "no_face": 0,
+    "flags": 160,
+    "located": 160
+  },
+  "closed": {
+    "n": 30,
+    "false_wink": 0,
+    "accepted": 4
+  }
+}

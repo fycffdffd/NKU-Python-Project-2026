@@ -9,7 +9,7 @@ from .adaptive import (Calibration, exposure, pose, infer, intensities,
 from .reference import predict
 from .sequence import Timeline
 from .visibility import hidden,visible_only
-from .robust import BriefMemory,review,recover,second_opinion
+from .robust import BriefMemory,review,recover,second_opinion,align_face
 from .temporal import TemporalGate
 from .personal import Profile
 from .events import EventDetector
@@ -104,6 +104,8 @@ class SceneVision(FaceVision):
         self.missing_since=None
 
     def close(self):
+        if hasattr(self,"cal"):
+            self.cal.reset()
         if self.detail is not None:
             self.detail.close()
             self.detail=None
@@ -183,6 +185,7 @@ class SceneVision(FaceVision):
             raise ValueError("请使用正面、睁眼、自然合唇的校准照片")
         self.cal.reset()
         self.cal.base=cues
+        self.cal.anchor=align_face(image,r)[0]
         self.cal.progress=1.
         for tr in self.tracks.values():
             tr.clear()
@@ -190,7 +193,9 @@ class SceneVision(FaceVision):
     @staticmethod
     def usable(c,a):
         return (a is not None and max(abs(a[k]) for k in ("yaw","pitch","roll"))<22
-                and c["smile"]<.45 and c["pucker"]<.5 and c["gap"]<.09
+                and c["smile"]<.45 and c["gap"]<.09
+                and (c["pucker"]<.5 or (c["pucker"]<.72 and c["width"]>.50
+                     and c["funnel"]<.04 and c["jaw"]<.05 and c["gap"]<.03))
                 and c["ear_min"]>.11 and c["brow_down"]<.62)
 
     def process(self,bgr,timestamp_ms=None):
@@ -279,6 +284,8 @@ class SceneVision(FaceVision):
                    and not set(q["flags"])&{"dark","bright","blur","clipped"})
             self.cal.update(t,c,valid)
             if not self.cal.active:
+                # 校准结束的最后一帧已通过静息、遮挡与曝光检查。
+                self.cal.anchor=align_face(original,r)[0]
                 tr.clear()
         q["calibrated"]=self.cal.base is not None
         q["calibrating"]=self.cal.active
@@ -286,6 +293,16 @@ class SceneVision(FaceVision):
         r.landmarks,r.blendshapes=tr.faces.update(t,r.raw_landmarks,r.raw_blendshapes)
         r.features=geometry(r.landmarks,r.width,r.height)
         scores,x,adjusted=infer(self.head,im,r,c,self.cal.base)
+        if self.robust and not mask:
+            # 笑时眯眼和单侧眨眼均可能使眼裂很小。结合双侧闭合系数和嘴部状态。
+            winner=max(scores,key=scores.get)
+            symmetric=c["blink_diff"]<.20
+            resting=(winner=="neutral" and c["gap"]<.06 and c["smile"]<.38
+                     and c["ear_max"]<.14 and c["blink_min"]>.40)
+            tight=(winner=="smile" and c["brow_down"]>.65 and c["gap"]<.025
+                   and c["ear_max"]<.12 and c["eye_ratio"]>.8 and c["blink_min"]>.2)
+            if symmetric and (resting or tight):
+                q["both_closed"]=True
         lv=intensities(adjusted)
         q["backend"]=self.head.encoder.backend
         q["adjusted"]=adjusted
@@ -304,7 +321,13 @@ class SceneVision(FaceVision):
         prior=None
         if mask and self.rejection:
             if self.robust:
-                valid,lv=recover(mask,x,original,r,scores,lv)
+                valid,lv=recover(mask,x,original,r,scores,lv,
+                                 self.cal.anchor if self.cal.base is not None else None)
+                # 同时眯眼时，须由收眉和强局部皱眉证据共同支持。
+                if (mask==["mouth"] and valid and valid["frown"]>.85 and c["brow_down"]>.4
+                        and c["ear_max"]>.09 and c["blink_max"]<.55 and c["blink_diff"]<.09):
+                    q.pop("both_closed",None)
+                    q["squint_review"]=True
                 if self.video and self.tau and not self.cal.active and not q.get("both_closed"):
                     prior=tr.memory.bridge(t,mask,gray,r)
                     if prior is not None:

@@ -1,0 +1,20 @@
+{
+  "video": "single_face.mp4",
+  "cpu": {
+    "backend": "OpenCV CPU",
+    "frames": 72,
+    "detected": 72,
+    "warmup": 5,
+    "median_ms": 65.36,
+    "p95_ms": 67.86
+  },
+  "auto": {
+    "backend": "DirectML GPU 1",
+    "frames": 72,
+    "detected": 72,
+    "warmup": 5,
+    "median_ms": 19.78,
+    "p95_ms": 24.55
+  },
+  "same_predictions": true
+}

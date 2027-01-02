@@ -1,0 +1,157 @@
+{
+  "n": 320,
+  "correct": 308,
+  "accuracy": 0.9625,
+  "per_class": {
+    "neutral": {
+      "n": 123,
+      "correct": 119,
+      "predicted": 123,
+      "recall": 0.967479674796748,
+      "precision": 0.967479674796748,
+      "f1": 0.967479674796748
+    },
+    "smile": {
+      "n": 69,
+      "correct": 69,
+      "predicted": 69,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0
+    },
+    "frown": {
+      "n": 45,
+      "correct": 41,
+      "predicted": 43,
+      "recall": 0.9111111111111111,
+      "precision": 0.9534883720930233,
+      "f1": 0.9318181818181818
+    },
+    "surprise": {
+      "n": 83,
+      "correct": 79,
+      "predicted": 79,
+      "recall": 0.9518072289156626,
+      "precision": 1.0,
+      "f1": 0.9753086419753086
+    },
+    "open": {
+      "n": 0,
+      "correct": 0,
+      "predicted": 3,
+      "recall": null,
+      "precision": 0.0,
+      "f1": 0.0
+    },
+    "wink": {
+      "n": 0,
+      "correct": 0,
+      "predicted": 0,
+      "recall": null,
+      "precision": null,
+      "f1": null
+    },
+    "pout": {
+      "n": 0,
+      "correct": 0,
+      "predicted": 0,
+      "recall": null,
+      "precision": null,
+      "f1": null
+    }
+  },
+  "confusion": {
+    "neutral": {
+      "neutral": 119,
+      "smile": 0,
+      "frown": 2,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 2
+    },
+    "smile": {
+      "neutral": 0,
+      "smile": 69,
+      "frown": 0,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "frown": {
+      "neutral": 3,
+      "smile": 0,
+      "frown": 41,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 1
+    },
+    "surprise": {
+      "neutral": 1,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 79,
+      "open": 3,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "open": {
+      "neutral": 0,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "wink": {
+      "neutral": 0,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    },
+    "pout": {
+      "neutral": 0,
+      "smile": 0,
+      "frown": 0,
+      "surprise": 0,
+      "open": 0,
+      "wink": 0,
+      "pout": 0,
+      "no_face": 0,
+      "uncertain": 0
+    }
+  },
+  "accepted": 317,
+  "accepted_accuracy": 0.9716088328075709,
+  "no_face": 0,
+  "people": 123,
+  "unique_files": 320,
+  "weights": {
+    "challenge.npz": "fff233db163d2af294d665864ec22649f573cab9e06d74d7311245705d182a12",
+    "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "fer.onnx": "38fc6c63bac5e38d3f024181eaf6be82c7fcc8c9a58fe5c9f70284ce7823fd39",
+    "mouth.npz": "7af6065f93c39d1b7f8b67ab808d8308028f197ebcf6098df971d3bf41ca916b",
+    "robust.npz": "a14edc6679b30d6f86628c4ad46f64f63d8d1d8611e3ca9f63cccdc5064db9c3",
+    "seven.npz": "127b13968c8def239d6a06469c077a017e91d8186500da8b544a9504ccabf5c9",
+    "temporal.npz": "f995d21f4b69273b33f313af0570c672adab015e633455d15e2da621d72c7ec8",
+    "visible.npz": "68fc214a9eef5bcc5fe3044a0be391c3658ac38b5b8c8cfbac90cdbac9903e8a"
+  }
+}

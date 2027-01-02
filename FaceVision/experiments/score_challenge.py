@@ -1,4 +1,4 @@
-"""读取 V9 单人导出和挑战计划，生成可追溯的整场成绩。"""
+"""读取 FaceVision 单人导出和挑战计划，生成可追溯的整场成绩。"""
 import argparse
 from dataclasses import replace
 from pathlib import Path
@@ -105,7 +105,7 @@ def fmt(value):
 
 
 def summary(report):
-    print("合成对照，仅用于验证计算" if report["demo"] else "V9 单人导出")
+    print("合成对照，仅用于验证计算" if report["demo"] else "FaceVision 单人导出")
     print(f"模式 {report['mode']}   状态 {report['status']}   补测 {report['retries']} 次")
     if report["issues"]:
         print("观测不完整，以下对齐仅供排查，本场不结算。")
